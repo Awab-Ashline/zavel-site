@@ -209,19 +209,27 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .board-slot{grid-column:8 / span 5;position:sticky;top:16vh;height:66vh;align-self:start}
 
 /* close */
-.close{padding-block:clamp(60px,10vh,120px) 28px;text-align:center}
-.close-slot{height:min(36vh,340px);max-width:620px;margin-inline:auto}
-.close h2{font-size:clamp(44px,7vw,116px);letter-spacing:-.05em;line-height:.98;margin-top:clamp(16px,3vh,32px)}
+.close{padding-block:clamp(28px,4vh,56px) 28px;text-align:center}
+.close-slot{height:min(22vh,210px);max-width:620px;margin-inline:auto}
+.close h2{font-size:clamp(44px,6.4vw,104px);letter-spacing:-.05em;line-height:.98;margin-top:clamp(16px,3vh,32px)}
 .close h2 em{font-style:normal;font-weight:600;color:var(--volt)}
 .close h2 + p{margin:18px auto 0;color:var(--text-2);font-size:17px;max-width:46ch}
-.close .ctas{justify-content:center;margin-top:28px}
+.close .ctas{justify-content:center;margin-top:clamp(24px,4vh,36px)}
+.routes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:980px;margin:clamp(28px,5vh,48px) auto 0;border-top:1px solid var(--line);text-align:left}
+.routes li{display:grid;gap:8px;align-content:start;padding:20px 20px 4px 0}
+.routes li + li{padding-left:20px;border-left:1px solid var(--line)}
+.routes h3{font-size:clamp(20px,1.7vw,24px);font-weight:500;letter-spacing:-.02em;line-height:1.2}
+.routes p{font-size:14px;line-height:1.5;color:var(--text-2)}
+.routes a{justify-self:start;display:inline-flex;align-items:center;gap:8px;margin-top:4px;padding:6px 0;font-size:14px;font-weight:600;color:var(--volt);text-decoration:none}
+.routes a svg{width:14px;height:14px;transition:transform .4s var(--ease)}
+.routes a:hover svg{transform:translateX(3px)}
 .nav .btn{height:38px;padding:0 16px;font-size:13px;margin-left:8px;white-space:nowrap}
 .foot a{text-decoration:none}.foot a:hover{color:var(--text)}
 .navlinks a.btn.primary:hover{color:#140a2b}
 .l-short{display:none}
 .todo{background:rgba(255,107,107,.18);outline:1px dashed var(--coral);border-radius:4px;padding:0 4px}
 .legal{flex-basis:100%;font-size:12px;color:var(--text-3);line-height:1.6}
-.foot{margin-top:clamp(64px,11vh,120px);padding-top:22px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:12px 32px;flex-wrap:wrap;text-align:left;font-size:13px;color:var(--text-2)}
+.foot{margin-top:clamp(28px,4.5vh,56px);padding-top:22px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:12px 32px;flex-wrap:wrap;text-align:left;font-size:13px;color:var(--text-2)}
 .foot ul{display:flex;flex-wrap:wrap;gap:8px 22px}
 .foot li:first-child{color:var(--text);font-weight:600}
 
@@ -279,6 +287,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   .cos-sub,.cpanel > p:not(.label){display:none}
   .tabs button{padding:9px 12px}
   .facts dd{font-size:26px}
+  .routes{grid-template-columns:minmax(0,1fr)}
+  .routes li,.routes li + li{padding:16px 0 12px;border-left:0}
+  .routes li + li{border-top:1px solid var(--line)}
 }
 @media (prefers-reduced-motion:reduce){
   .rise{animation:none}
@@ -458,10 +469,15 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     <div class="wrap">
       <div class="slot close-slot" id="slotClose" aria-hidden="true"><svg class="fallback" viewBox="23 30 55 40"><path d="M37.5 30.5H77L66 45.5H26.5Z"/><path d="M33.5 54.5H72.5L62 69.5H23.5Z"/></svg></div>
       <h2 id="closeTitle">Let's build <em>something.</em></h2>
-      <p id="contact">Have a venture, a partnership or a company that needs momentum? Talk to the board.</p>
+      <p id="contact">Investing, partnering or building something of your own? Talk to the board.</p>
+      <!-- contact@zavel.ai must be receiving mail before launch. -->
+      <ul class="routes">
+        <li><h3>Investors</h3><p>Talk to the board about Zavel and what we are building.</p><a href="mailto:contact@zavel.ai?subject=Investor%20enquiry">Investor enquiry <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
+        <li><h3>Partners</h3><p>Work with Zavel and our companies.</p><a href="mailto:contact@zavel.ai?subject=Partnership%20enquiry">Partnership enquiry <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
+        <li><h3>Founders</h3><p>Bring us a venture that needs AI, technology, marketing and sales behind it.</p><a href="mailto:contact@zavel.ai?subject=Founder%20enquiry">Founder enquiry <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
+      </ul>
       <div class="ctas">
-        <!-- TODO: replace with the real address once Zavel's email is set up. -->
-        <a class="btn primary" href="mailto:hello@zavel.example">Email <span class="todo">hello@[domain]</span> <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="btn primary" href="mailto:contact@zavel.ai">contact@zavel.ai <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
       </div>
       <footer class="foot">
         <ul aria-label="Site"><li>Zavel</li><li><a href="#vision">Vision</a></li><li><a href="#companies">Companies</a></li><li><a href="#board">Board</a></li></ul>
