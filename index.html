@@ -1,0 +1,841 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Zavel builds, grows and launches companies. AI, technology, marketing and sales, working as one.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#140a2b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='20 26 62 48'%3E%3Crect x='20' y='26' width='62' height='48' rx='9' fill='%23160A2E'/%3E%3Cpath fill='%23FFE800' d='M37.5 30.5H77L66 45.5H26.5Z'/%3E%3Cpath fill='%23FFE800' d='M33.5 54.5H72.5L62 69.5H23.5Z'/%3E%3C/svg%3E">
+<style>html,body{margin:0}img{max-width:100%}</style>
+<title>Zavel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300..700&display=swap">
+<style>
+/* Layout: a fixed 3D stage sits behind pinned chapters. Each chapter has an empty "slot" box; the Zavel slabs are framed into that box every frame, so the CSS layout decides where the 3D sits at every screen size and it is never cropped. */
+:root{
+  color-scheme: dark;
+  --bg:#140a2b;
+  --bg-deep:#0a0518;
+  --line:rgba(236,232,255,.12);
+  --line-2:rgba(236,232,255,.22);
+  --text:#f5f2fc;
+  --text-2:#c4bddc;
+  --text-3:#8e87ac;
+  --volt:#ffe800;
+  --coral:#ff6b6b;
+  --gold:#f0cb4c;
+  --violet:#b08cff;
+  --font:"Montserrat","Segoe UI",system-ui,-apple-system,sans-serif;
+  --max:1320px;
+  --gut:clamp(20px,4vw,56px);
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+.lenis.lenis-stopped{overflow:hidden}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:hidden}
+::selection{background:var(--volt);color:var(--bg)}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--volt);outline-offset:4px;border-radius:6px}
+h1,h2,h3,p,dl,dd,ol,ul{margin:0}
+ol,ul{padding:0;list-style:none}
+h1,h2,h3{font-weight:300;text-wrap:balance}
+b,strong{font-weight:600}
+img{display:block}
+.wrap{width:100%;max-width:calc(var(--max) + 2 * var(--gut));margin-inline:auto;padding-left:max(var(--gut), env(safe-area-inset-left,0px));padding-right:max(var(--gut), env(safe-area-inset-right,0px))}
+
+/* stage */
+.bgfall{position:fixed;inset:0;z-index:0;background:radial-gradient(55% 55% at 72% 45%, #2a1964 0%, rgba(20,10,43,0) 70%), radial-gradient(120% 100% at 50% 50%, var(--bg) 40%, var(--bg-deep) 100%)}
+#stage{position:fixed;inset:0;z-index:1;opacity:0;transition:opacity 1.4s var(--ease)}
+#stage.on{opacity:1}
+#stage canvas{display:block;width:100%;height:100%}
+.grain{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.06;mix-blend-mode:overlay}
+main{position:relative;z-index:3}
+
+/* nav */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+.nav{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:20;border-bottom:1px solid transparent;transition:background .5s var(--ease), border-color .5s}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:72px}
+.nav.solid{background:rgba(16,8,34,.74);backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);border-bottom-color:var(--line)}
+.brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;font-size:19px;letter-spacing:.01em}
+.brand svg{width:30px;height:22px;fill:var(--volt)}
+.navlinks{display:flex;align-items:center;gap:2px}
+.navlinks a{font-size:14px;font-weight:500;color:var(--text-2);text-decoration:none;padding:8px 14px;border-radius:999px;transition:color .3s, background .3s}
+.navlinks a:hover{color:var(--text)}
+.navlinks a.on{color:var(--text);background:rgba(255,255,255,.08)}
+.progress{position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);height:2px;z-index:21;transform-origin:0 50%;transform:scaleX(0);background:var(--volt)}
+
+/* shared */
+.label{display:inline-flex;align-items:center;gap:10px;font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--text-2)}
+.mk{width:18px;height:13px;flex:none;fill:var(--volt)}
+.dot{width:16px;height:10px;flex:none;clip-path:polygon(28% 0,100% 0,72% 100%,0 100%)}
+.dot.gold{background:var(--gold)}.dot.violet{background:var(--violet)}.dot.coral{background:var(--coral)}
+.slot{position:relative;min-width:0;pointer-events:none}
+.fallback{display:none;position:absolute;left:50%;top:50%;width:min(70%,320px);height:auto;transform:translate(-50%,-50%);fill:var(--volt)}
+.no-gl .fallback{display:block}
+.pin{position:sticky;top:0;height:100vh;height:100svh;display:flex;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 22px;border-radius:999px;border:1px solid var(--line-2);font-size:14px;font-weight:600;text-decoration:none;color:var(--text);background:rgba(20,10,43,.35);transition:background .3s, border-color .3s, transform .4s var(--ease)}
+.btn:hover{border-color:var(--text-2);transform:translateY(-1px)}
+.btn svg{width:14px;height:14px;transition:transform .4s var(--ease)}
+.btn:hover svg{transform:translateX(3px)}
+.btn.primary{background:var(--volt);border-color:var(--volt);color:#140a2b}
+.btn.primary:hover{background:#fff27a;border-color:#fff27a}
+@keyframes rise{from{transform:translateY(18px)}to{transform:none}}
+.rise{animation:rise 1s var(--ease) both}
+.d1{animation-delay:.08s}.d2{animation-delay:.16s}.d3{animation-delay:.24s}.d4{animation-delay:.34s}
+
+/* hero */
+.hero{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding-block:104px 36px}
+.hero-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0 24px;align-items:center;flex:1}
+.hero-copy{grid-column:1 / span 6;display:grid;gap:28px;align-content:center;justify-items:start}
+.hero h1{font-size:clamp(46px,6.6vw,108px);line-height:.98;letter-spacing:-.048em}
+.hero h1 em{font-style:normal;font-weight:600;color:var(--volt);letter-spacing:-.05em}
+.lede{font-size:clamp(17px,1.35vw,20px);line-height:1.6;color:var(--text-2);max-width:40ch}
+.ctas{display:flex;flex-wrap:wrap;gap:12px}
+.hero-slot{grid-column:7 / span 6;height:min(64vh,640px)}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:clamp(28px,5vh,56px);border-top:1px solid var(--line)}
+.fact{padding:20px 20px 0 0;display:flex;flex-direction:column;gap:6px;min-width:0}
+.fact + .fact{padding-left:20px;border-left:1px solid var(--line)}
+.fact dt{order:2;font-size:13px;color:var(--text-2);line-height:1.4}
+.fact dd{order:1;font-size:clamp(26px,2.4vw,36px);font-weight:500;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+
+/* manifesto */
+.manifesto{position:relative;height:190vh}
+.man-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0 24px;align-items:center}
+.man-copy{grid-column:1 / span 7;display:grid;gap:28px;justify-items:start}
+.man-text{font-size:clamp(28px,3.3vw,50px);line-height:1.22;letter-spacing:-.028em;font-weight:400;max-width:24ch}
+.man-text b{font-weight:inherit}
+.js .man-text .w{color:rgba(245,242,252,.2);transition:color .45s var(--ease)}
+.js .man-text .w.on{color:var(--text)}
+.js .man-text .w.hl.on{color:var(--volt)}
+.man-slot{grid-column:9 / span 4;height:min(48vh,480px)}
+
+/* vision */
+.vision{position:relative;height:460vh}
+.vis-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0 24px;align-items:center}
+.vis-copy{grid-column:1 / span 5;display:grid;gap:24px}
+.vis-copy h2{font-size:clamp(34px,3.7vw,56px);line-height:1.04;letter-spacing:-.038em}
+.disc{border-top:1px solid var(--line)}
+.disc li{border-bottom:1px solid var(--line);padding:15px 0;display:grid;grid-template-columns:20px minmax(0,1fr);gap:0 16px;align-items:start}
+.tick{width:18px;height:12px;margin-top:9px;background:var(--line-2);clip-path:polygon(28% 0,100% 0,72% 100%,0 100%);transition:background .5s}
+.disc h3{font-size:clamp(20px,1.7vw,26px);font-weight:500;letter-spacing:-.02em;line-height:1.3;color:var(--text);transition:color .5s}
+.disc p{grid-column:2;font-size:15px;line-height:1.55;color:var(--text-2);overflow:hidden;transition:max-height .7s var(--ease), opacity .5s, margin .5s}
+.js .disc h3{color:var(--text-3)}
+.js .disc p{max-height:0;opacity:0}
+.js .disc li.on h3,.js .vision.one .disc h3{color:var(--text)}
+.js .disc li.on .tick,.js .vision.one .tick{background:var(--volt)}
+.js .disc li.on p{max-height:5em;opacity:1;margin-top:6px}
+.as-one{font-size:15px;line-height:1.55;color:var(--text-2);max-width:46ch;transition:opacity .6s, transform .7s var(--ease)}
+.as-one strong{color:var(--volt);font-weight:600}
+.js .as-one{opacity:0;transform:translateY(8px)}
+.js .vision.one .as-one{opacity:1;transform:none}
+.meter{display:flex;gap:6px}
+.meter i{flex:1;height:2px;background:var(--line);position:relative;overflow:hidden}
+.meter b{position:absolute;inset:0;background:var(--volt);transform-origin:0 50%;transform:scaleX(0)}
+.vis-slot{grid-column:7 / span 6;height:min(74vh,720px)}
+
+/* companies */
+.cos{position:relative;height:400vh}
+.cos .pin{align-items:stretch}
+.cos-frame{display:flex;flex-direction:column;justify-content:center;gap:clamp(20px,4vh,40px);padding-block:96px 32px;height:100%}
+.cos-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;padding-bottom:22px;border-bottom:1px solid var(--line)}
+.cos-head h2{font-size:clamp(28px,3vw,46px);letter-spacing:-.035em;line-height:1.05;margin-top:12px}
+.cos-sub{font-size:14px;line-height:1.5;color:var(--text-2);margin-top:10px;max-width:58ch}
+.tabs{display:flex;gap:2px;padding:4px;border:1px solid var(--line);border-radius:999px;background:rgba(20,10,43,.4)}
+.tabs button{appearance:none;border:0;background:transparent;color:var(--text-2);font:500 13px/1 var(--font);padding:10px 16px;border-radius:999px;cursor:pointer;transition:color .3s, background .3s}
+.tabs button:hover{color:var(--text)}
+.tabs button[aria-current="true"]{background:var(--text);color:#140a2b}
+.cos-body{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0 24px;align-items:center}
+.cos-view{grid-column:1 / span 6;overflow:hidden;min-width:0}
+.ctrack{display:flex;will-change:transform}
+.cpanel{flex:0 0 100%;min-width:0;display:grid;gap:20px;align-content:start;padding-right:12px}
+.cpanel .logo{height:clamp(44px,5vw,64px);display:flex;align-items:center}
+.cpanel .logo img,.cpanel .logo svg{height:100%;width:auto;max-width:100%}
+.cpanel .logo svg{height:130%;fill:#fff}
+.cpanel h3{font-size:clamp(23px,2.2vw,34px);font-weight:400;letter-spacing:-.028em;line-height:1.18;max-width:24ch}
+.cpanel > p:not(.label){font-size:16px;color:var(--text-2);max-width:48ch}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding-top:20px;border-top:1px solid var(--line)}
+.stats div{display:flex;flex-direction:column;gap:6px;min-width:0}
+.stats b{font-size:clamp(26px,2.6vw,40px);font-weight:500;letter-spacing:-.035em;line-height:1;font-variant-numeric:tabular-nums}
+.stats span{font-size:13px;color:var(--text-2);line-height:1.4}
+.p-plat .stats b{color:var(--gold)}
+.p-sn .stats b{color:var(--violet)}
+.stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line)}
+.stages li{padding:16px 14px 0 0;display:flex;flex-direction:column;gap:8px;min-width:0}
+.stages li + li{padding-left:14px;border-left:1px solid var(--line)}
+.stages span{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--coral)}
+.stages b{font-size:16px;line-height:1.3}
+.cos-slot{grid-column:7 / span 6;height:min(60vh,580px)}
+
+/* board */
+.board{padding-block:clamp(110px,16vh,190px) clamp(80px,12vh,140px)}
+.board-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0 24px;align-items:start}
+.board-copy{grid-column:1 / span 7}
+.board-head{display:grid;gap:22px;justify-items:start;max-width:560px}
+.board-head h2{font-size:clamp(40px,5.2vw,80px);letter-spacing:-.045em;line-height:.98}
+.board-head > p:not(.label){color:var(--text-2);font-size:17px;max-width:44ch}
+.people{margin-top:clamp(40px,7vh,72px);border-top:1px solid var(--line)}
+.person{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px clamp(16px,2vw,28px);padding:clamp(14px,2.2vh,22px) 0;border-bottom:1px solid var(--line);outline:none}
+.ph{position:relative;display:block;width:clamp(78px,7vw,104px);aspect-ratio:4/3;clip-path:polygon(26% 0,100% 0,74% 100%,0 100%);background:linear-gradient(150deg,#2e1f63,#150b2e);overflow:hidden;transition:transform .6s var(--ease), background .5s}
+.ph img{width:100%;height:100%;object-fit:cover;object-position:50% 50%;filter:grayscale(1) contrast(1.05);opacity:.72;transition:filter .5s, opacity .5s, transform .9s var(--ease)}
+.ph.mono{display:grid;place-items:center;font-weight:600;font-size:clamp(17px,1.5vw,22px);letter-spacing:.04em;color:var(--text-2);transition:transform .6s var(--ease), background .5s, color .5s}
+.person.on .ph{transform:translateX(4px)}
+.person.on .ph img{filter:none;opacity:1;transform:scale(1.05)}
+.person.on .ph.mono{background:var(--volt);color:#140a2b}
+.person h3{font-size:clamp(26px,2.9vw,46px);letter-spacing:-.038em;line-height:1.06;font-weight:300;color:var(--text-2);transition:color .4s, font-weight .4s}
+.person .meta{display:flex;flex-direction:column;align-items:flex-end;gap:8px;text-align:right}
+.person .role{font-size:15px;font-weight:500;color:var(--text)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.chip{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;padding:6px 10px;border-radius:999px;border:1px solid var(--line-2);color:var(--text-2);transition:border-color .4s, color .4s, background .4s}
+.chip.ceo{border-color:rgba(255,232,0,.45);color:var(--volt)}
+.person.on h3{color:var(--text);font-weight:500}
+.person.on .chip.bd{border-color:var(--text-2);color:var(--text)}
+.person:focus-visible{outline:2px solid var(--volt);outline-offset:6px;border-radius:8px}
+.board-slot{grid-column:8 / span 5;position:sticky;top:16vh;height:66vh;align-self:start}
+
+/* close */
+.close{padding-block:clamp(60px,10vh,120px) 28px;text-align:center}
+.close-slot{height:min(36vh,340px);max-width:620px;margin-inline:auto}
+.close h2{font-size:clamp(44px,7vw,116px);letter-spacing:-.05em;line-height:.98;margin-top:clamp(16px,3vh,32px)}
+.close h2 em{font-style:normal;font-weight:600;color:var(--volt)}
+.close h2 + p{margin:18px auto 0;color:var(--text-2);font-size:17px}
+.foot{margin-top:clamp(64px,11vh,120px);padding-top:22px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:12px 32px;flex-wrap:wrap;text-align:left;font-size:13px;color:var(--text-2)}
+.foot ul{display:flex;flex-wrap:wrap;gap:8px 22px}
+.foot li:first-child{color:var(--text);font-weight:600}
+
+/* responsive */
+@media (max-height:760px) and (min-width:900px){
+  .cos-frame{padding-top:84px;gap:18px}
+  .cpanel{gap:14px}
+  .vis-copy{gap:16px}
+  .disc li{padding:11px 0}
+}
+@media (max-width:899px){
+  .hero{padding-top:84px}
+  .hero-grid,.man-grid,.vis-grid,.cos-body,.board-grid{grid-template-columns:minmax(0,1fr)}
+  .hero-copy,.hero-slot,.man-copy,.man-slot,.vis-copy,.vis-slot,.cos-view,.cos-slot,.board-copy,.board-slot{grid-column:1 / -1}
+  .hero-grid{align-content:center}
+  .hero-slot{order:-1;height:34vh;height:34svh;margin-bottom:4px}
+  .hero-copy{gap:20px}
+  .fact{padding:16px 12px 4px 0}
+  .fact + .fact{padding-left:12px}
+  .fact dt{font-size:12px}
+  .man-grid{align-content:center}
+  .man-slot{order:-1;height:26vh;height:26svh;margin-bottom:20px}
+  .vision .pin{align-items:flex-start}
+  .vis-grid{padding-top:76px}
+  .vis-slot{order:-1;height:28vh;height:28svh;margin-bottom:12px}
+  .vis-copy{gap:14px}
+  .vis-copy h2{font-size:clamp(26px,7vw,36px)}
+  .disc li{padding:10px 0}
+  .disc h3{font-size:19px}
+  .disc p,.as-one{font-size:14px}
+  .cos-frame{justify-content:flex-start;padding-top:76px;padding-bottom:16px;gap:14px}
+  .cos-head{padding-bottom:14px;gap:12px}
+  .cos-head h2{font-size:clamp(24px,6.4vw,32px);margin-top:8px}
+  .cos-slot{order:-1;height:22vh;height:22svh}
+  .cpanel{gap:12px}
+  .cpanel .logo{height:40px}
+  .cpanel h3{font-size:19px}
+  .stats{gap:10px;padding-top:12px}
+  .stats b{font-size:22px}
+  .stats span{font-size:12px}
+  .stages{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stages li:nth-child(3){padding-left:0;border-left:0}
+  .stages li{padding-bottom:12px}
+  .board-slot{order:-1;position:relative;top:auto;height:32vh;height:32svh;margin-bottom:8px}
+  .person{grid-template-columns:auto minmax(0,1fr)}
+  .person .ph{grid-row:span 2;width:72px}
+  .person .meta{grid-column:2;align-items:flex-start;text-align:left}
+  .chips{justify-content:flex-start}
+}
+@media (max-width:640px){
+  .navlinks a{font-size:13px;padding:8px 10px}
+  .cos-sub,.cpanel > p:not(.label){display:none}
+  .tabs button{padding:9px 12px}
+  .facts dd{font-size:26px}
+}
+@media (prefers-reduced-motion:reduce){
+  .rise{animation:none}
+  #stage{transition:none}
+  .js .man-text .w,.disc p,.as-one,.btn,.btn svg{transition:none}
+}
+</style>
+</head>
+<body>
+
+<div class="bgfall" aria-hidden="true"></div>
+<div id="stage" aria-hidden="true"></div>
+<div id="grain" class="grain" aria-hidden="true"></div>
+<div class="progress" id="bar" aria-hidden="true"></div>
+
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Zavel, back to top"><svg viewBox="23 30 55 40" aria-hidden="true"><path d="M37.5 30.5H77L66 45.5H26.5Z"/><path d="M33.5 54.5H72.5L62 69.5H23.5Z"/></svg><span>Zavel</span></a>
+    <nav class="navlinks" aria-label="Sections"><a href="#vision">Vision</a><a href="#companies">Companies</a><a href="#board">Board</a></nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="hero" aria-labelledby="heroTitle">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <h1 id="heroTitle" class="rise">Built for<br><em>momentum.</em></h1>
+        <p class="lede rise d2">We build, grow and launch companies. AI, technology, marketing and sales, working as one.</p>
+        <div class="ctas rise d3">
+          <a class="btn primary" href="#companies">Our companies <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <a class="btn" href="#board">Meet the board</a>
+        </div>
+      </div>
+      <div class="slot hero-slot" id="slotHero" aria-hidden="true"><svg class="fallback" viewBox="23 30 55 40"><path d="M37.5 30.5H77L66 45.5H26.5Z"/><path d="M33.5 54.5H72.5L62 69.5H23.5Z"/></svg></div>
+    </div>
+    <div class="wrap">
+      <dl class="facts rise d4">
+        <div class="fact"><dt>Team members</dt><dd>200+</dd></div>
+        <div class="fact"><dt>Offices worldwide, with HQs in London and Oxford</dt><dd>10</dd></div>
+        <div class="fact"><dt>Founded in Oxford</dt><dd>2018</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="manifesto" id="manifesto" aria-label="What we do">
+    <div class="pin">
+      <div class="wrap man-grid">
+        <div class="man-copy">
+          <p class="label"><svg class="mk" viewBox="23 30 55 40" aria-hidden="true"><path d="M37.5 30.5H77L66 45.5H26.5Z"/><path d="M33.5 54.5H72.5L62 69.5H23.5Z"/></svg>What we do</p>
+          <p class="man-text" id="manText">We give the companies in our group the <b>AI, technology, marketing and sales</b> to reach more people. We incubate new ventures from first idea to first customers, then keep growing them as part of Zavel.</p>
+        </div>
+        <div class="slot man-slot" id="slotMan" aria-hidden="true"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="vision" id="vision" aria-labelledby="visTitle">
+    <div class="pin">
+      <div class="wrap vis-grid">
+        <div class="vis-copy">
+          <p class="label"><svg class="mk" viewBox="23 30 55 40" aria-hidden="true"><path d="M37.5 30.5H77L66 45.5H26.5Z"/><path d="M33.5 54.5H72.5L62 69.5H23.5Z"/></svg>Our vision</p>
+          <h2 id="visTitle">Four disciplines. <b>One engine for growth.</b></h2>
+          <ol class="disc" id="disc">
+            <li class="on"><span class="tick" aria-hidden="true"></span><h3>AI and technology</h3><p>We develop the AI, technology and systems behind our businesses.</p></li>
+            <li><span class="tick" aria-hidden="true"></span><h3>Marketing</h3><p>We run the marketing programmes that help our companies reach more people.</p></li>
+            <li><span class="tick" aria-hidden="true"></span><h3>Sales</h3><p>We run the sales programmes that turn that reach into customers.</p></li>
+            <li><span class="tick" aria-hidden="true"></span><h3>Company building</h3><p>We shape where each company goes next, and how it gets there.</p></li>
+          </ol>
+          <p class="as-one"><strong>Working as one.</strong> Our established companies and new ventures share the group's expertise, resources and infrastructure.</p>
+          <div class="meter" id="meter" aria-hidden="true"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
+        </div>
+        <div class="slot vis-slot" id="slotVis" aria-hidden="true"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cos" id="companies" aria-labelledby="cosTitle">
+    <div class="pin">
+      <div class="wrap cos-frame">
+        <div class="cos-head">
+          <div>
+            <p class="label"><svg class="mk" viewBox="23 30 55 40" aria-hidden="true"><path d="M37.5 30.5H77L66 45.5H26.5Z"/><path d="M33.5 54.5H72.5L62 69.5H23.5Z"/></svg>Our companies</p>
+            <h2 id="cosTitle">Companies we build, <b>and keep growing.</b></h2>
+            <p class="cos-sub">Zavel is the parent company of Platinum Education Services, the majority shareholder of Study Now and home to the new ventures we incubate.</p>
+          </div>
+          <nav class="tabs" id="tabs" aria-label="Group companies">
+            <button type="button" aria-current="true">Platinum</button>
+            <button type="button" aria-current="false">Study Now</button>
+            <button type="button" aria-current="false">Ventures</button>
+          </nav>
+        </div>
+        <div class="cos-body">
+          <div class="cos-view">
+            <div class="ctrack" id="ctrack">
+
+              <article class="cpanel p-plat" aria-label="Platinum Education Services">
+                <p class="label"><span class="dot gold" aria-hidden="true"></span>Group company · UK students</p>
+                <div class="logo"><img src="assets/platinum-logo-light.png" alt="Platinum Education Services" width="800" height="180"></div>
+                <h3>Helping UK students apply for degree study, including adults returning to education.</h3>
+                <p>A free service for students, founded in Oxford in 2018, with offices in Oxford, London, Cardiff and Manchester and an admissions office in Egypt.</p>
+                <div class="stats">
+                  <div><b>2018</b><span>Founded in Oxford</span></div>
+                  <div><b>4</b><span>UK offices, plus admissions in Egypt</span></div>
+                  <div><b>Free</b><span>For students</span></div>
+                </div>
+              </article>
+
+              <article class="cpanel p-sn" aria-label="Study Now">
+                <p class="label"><span class="dot violet" aria-hidden="true"></span>Majority owned · International students</p>
+                <div class="logo">
+                  <svg viewBox="0 0 342.15 222.5" role="img" aria-label="Study Now">
+                    <path d="M110.19,79.88c0,4.68-1.21,9.08-3.33,12.9-4.56,8.22-13.32,13.79-23.36,13.79H20.51v-19.98h62.76c.08,0,.15,0,.23,0s.15,0,.23,0c3.59-.12,6.48-3.08,6.48-6.7s-2.89-6.58-6.48-6.7c-.08,0-.15,0-.23,0s-.15,0-.23,0h-39.52c-10.22,0-19.05-6.06-23.29-14.85-1.730-3.57-2.7-7.59-2.7-11.84s.97-8.29,2.7-11.86c4.24-8.79,13.07-14.83,23.29-14.83h63.05v19.98h-63.05c-3.71,0-6.71,3-6.71,6.71s3,6.71,6.71,6.71h40.21c9.81.16,18.35,5.63,22.84,13.66,2.16,3.85,3.39,8.28,3.39,13.01Z"/>
+                    <path d="M80.67,202.69c4.68,0,9.08-1.21,12.9-3.33,8.22-4.56,13.79-13.32,13.79-23.36v-62.99s-19.98,0-19.98,0v62.76c0,.08,0,.15,0,.23s0,.15,0,.23c-.12,3.59-3.08,6.48-6.7,6.48s-6.58-2.89-6.7-6.48c0-.08,0-.15,0-.23s0-.15,0-.23v-39.52c0-10.22-6.06-19.05-14.85-23.29-3.57-1.73-7.59-2.7-11.84-2.7s-8.29.97-11.86,2.7c-8.79,4.24-14.83,13.07-14.83,23.29v63.05s19.98,0,19.98,0v-63.05c0-3.71,3-6.71,6.71-6.71s6.71,3,6.71,6.71v40.21c.16,9.81,5.63,18.35,13.66,22.84,3.85,2.16,8.28,3.39,13.01,3.39Z"/>
+                    <path d="M179.54,58.56c-.26.42-.52.73-.8.93s-.63.3-1.05.3c-.44,0-.94-.19-1.49-.56-.55-.37-1.22-.79-2.03-1.24s-1.76-.88-2.85-1.26c-1.1-.38-2.4-.58-3.92-.58-1.4,0-2.63.17-3.69.52s-1.95.84-2.68,1.47-1.27,1.37-1.63,2.22c-.36.85-.54,1.78-.54,2.78,0,1.28.34,2.35,1.01,3.2.67.85,1.57,1.58,2.68,2.19,1.11.61,2.37,1.14,3.8,1.59s2.87.94,4.36,1.45c1.48.51,2.93,1.1,4.36,1.75,1.42.65,2.69,1.48,3.8,2.49,1.11,1,2,2.23,2.68,3.67.67,1.45,1.01,3.21,1.01,5.28,0,2.24-.38,4.34-1.16,6.3-.77,1.96-1.88,3.67-3.34,5.13-1.46,1.46-3.25,2.61-5.39,3.45-2.14.84-4.57,1.26-7.3,1.26-1.61,0-3.18-.16-4.71-.47s-2.99-.76-4.37-1.33-2.69-1.27-3.9-2.08c-1.21-.82-2.3-1.73-3.25-2.73l2.38-3.92c.21-.33.48-.58.8-.77.33-.19.69-.28,1.08-.28.54,0,1.13.25,1.78.75s1.44,1.05,2.36,1.65,2.03,1.14,3.34,1.65c1.31.5,2.87.75,4.69.75,2.96,0,5.25-.72,6.88-2.17,1.62-1.45,2.43-3.44,2.43-5.98,0-1.42-.34-2.58-1.01-3.48-.68-.9-1.57-1.65-2.68-2.26-1.11-.61-2.37-1.12-3.8-1.54s-2.87-.87-4.34-1.35-2.92-1.04-4.34-1.68-2.69-1.48-3.8-2.52-2-2.32-2.68-3.85c-.67-1.53-1.01-3.43-1.01-5.72,0-1.82.36-3.58,1.07-5.28.71-1.7,1.75-3.21,3.12-4.53s3.05-2.37,5.06-3.17c2.01-.79,4.29-1.19,6.86-1.19,2.89,0,5.55.46,7.96,1.36,2.42.91,4.5,2.2,6.25,3.88l-2,3.92h0Z"/>
+                    <path d="M199.84,100.9c-2.96,0-5.24-.83-6.84-2.5s-2.4-4.02-2.4-7.05v-20.79h-3.92c-.42,0-.78-.13-1.09-.4-.3-.27-.45-.67-.45-1.21v-3.04l5.77-.84,1.65-10.32c.12-.4.31-.72.59-.96.28-.25.65-.37,1.12-.37h3.85v11.72h9.9v5.42h-9.9v20.26c0,1.28.32,2.26.95,2.94.63.68,1.47,1.01,2.52,1.01.58,0,1.09-.08,1.51-.23s.78-.31,1.09-.49c.3-.17.56-.34.79-.49.22-.15.44-.23.65-.23.42,0,.76.23,1.01.7l2.24,3.67c-1.17,1.03-2.54,1.81-4.13,2.36s-3.22.82-4.9.82h0Z"/>
+                    <path d="M244.07,64.65v35.69h-4.55c-1,0-1.65-.48-1.93-1.43l-.56-3.33c-.75.79-1.53,1.52-2.36,2.17-.83.65-1.71,1.21-2.64,1.68-.93.47-1.93.83-2.99,1.08-1.06.26-2.2.38-3.41.38-1.96,0-3.69-.33-5.18-.98-1.49-.65-2.75-1.57-3.76-2.76-1.01-1.19-1.78-2.62-2.29-4.29-.51-1.67-.77-3.5-.77-5.51v-22.71h7.52v22.71c0,2.4.55,4.27,1.66,5.6,1.11,1.33,2.79,1.99,5.060,1.99,1.66,0,3.2-.38,4.64-1.14,1.43-.76,2.78-1.8,4.04-3.13v-26.04h7.53Z"/>
+                    <path d="M283.55,48.55v51.79h-4.55c-1,0-1.65-.48-1.93-1.43l-.67-3.88c-1.49,1.75-3.19,3.16-5.09,4.23-1.9,1.07-4.11,1.61-6.63,1.61-2.01,0-3.83-.4-5.46-1.21-1.63-.8-3.03-1.98-4.2-3.52-1.17-1.54-2.07-3.45-2.71-5.72-.64-2.28-.96-4.88-.96-7.82,0-2.66.36-5.12,1.07-7.38.71-2.26,1.73-4.23,3.06-5.9,1.33-1.67,2.95-2.98,4.85-3.92,1.9-.94,4.03-1.42,6.39-1.42,2.1,0,3.88.33,5.35,1,1.47.67,2.79,1.59,3.96,2.78v-19.21h7.52,0ZM276.02,73.43c-1.05-1.35-2.2-2.3-3.46-2.83s-2.62-.8-4.09-.8c-2.94,0-5.24,1.08-6.89,3.24s-2.49,5.35-2.49,9.57c0,2.19.19,4.07.56,5.62s.91,2.82,1.61,3.8c.7.98,1.55,1.69,2.56,2.14s2.14.67,3.4.67c1.91,0,3.56-.41,4.95-1.24,1.39-.83,2.68-2,3.87-3.52v-16.62h0Z"/>
+                    <path d="M324.39,64.65l-19.67,45.84c-.26.54-.57.96-.93,1.26s-.92.46-1.66.46h-5.57l6.58-14.28-14.56-33.28h6.54c.63,0,1.11.15,1.45.44.34.29.59.63.75,1.03l8.5,20.26c.21.58.4,1.16.58,1.73.18.57.34,1.16.51,1.77.19-.61.37-1.2.56-1.78.19-.58.4-1.17.63-1.75l8.15-20.23c.16-.42.44-.77.82-1.05s.81-.42,1.28-.42h6.02Z"/>
+                    <path d="M194.91,112v50.39h-4.17c-.63,0-1.17-.11-1.61-.33s-.86-.59-1.26-1.1l-27.68-35.56c.07.68.12,1.35.16,2.01.04.67.05,1.28.05,1.84v33.14h-7.21v-50.39h4.27c.35,0,.65.02.89.05.25.04.47.1.68.19s.41.23.59.42.38.42.59.7l27.72,35.59c-.07-.72-.12-1.43-.16-2.13s-.05-1.35-.05-1.96v-32.86h7.18Z"/>
+                    <path d="M219.86,126.14c2.64,0,5.02.43,7.16,1.3,2.13.86,3.96,2.09,5.46,3.67,1.51,1.59,2.67,3.51,3.48,5.78s1.22,4.81,1.22,7.63-.41,5.37-1.22,7.63-1.98,4.19-3.48,5.79c-1.5,1.6-3.33,2.83-5.46,3.69-2.14.86-4.52,1.3-7.16,1.3s-5.06-.43-7.19-1.3c-2.14-.86-3.96-2.09-5.48-3.69-1.52-1.6-2.68-3.53-3.5-5.79-.82-2.26-1.22-4.81-1.22-7.63s.41-5.36,1.22-7.63,1.98-4.19,3.5-5.78c1.52-1.59,3.34-2.81,5.48-3.67,2.13-.86,4.53-1.3,7.19-1.3ZM219.86,157.04c3.22,0,5.61-1.08,7.19-3.24,1.58-2.16,2.36-5.24,2.36-9.26s-.79-7.11-2.36-9.29c-1.57-2.18-3.97-3.27-7.19-3.27s-5.69,1.09-7.28,3.27c-1.59,2.18-2.38,5.28-2.38,9.29s.79,7.1,2.38,9.26c1.59,2.16,4.01,3.24,7.28,3.24Z"/>
+                    <path d="M293.98,126.7l-11.44,35.69h-5.99c-.7,0-1.19-.46-1.47-1.36l-7.1-22.22c-.19-.63-.36-1.26-.51-1.89-.15-.63-.29-1.25-.4-1.86-.26,1.26-.57,2.52-.94,3.78l-7.21,22.19c-.26.91-.8,1.36-1.65,1.36h-5.7l-11.44-35.69h5.95c.58,0,1.07.15,1.45.44.38.29.63.63.75,1.03l5.95,20.79c.23.96.44,1.89.61,2.78.18.9.33,1.79.47,2.68.23-.89.48-1.78.73-2.68s.53-1.82.8-2.78l6.68-20.89c.12-.42.36-.76.72-1.03s.8-.4,1.31-.4h3.29c.54,0,.99.13,1.37.4s.62.61.73,1.03l6.51,20.89c.28.96.54,1.89.79,2.8.24.91.47,1.82.68,2.73.16-.89.34-1.78.52-2.7s.41-1.86.67-2.83l6.05-20.79c.14-.42.4-.77.77-1.05s.83-.42,1.37-.42h5.67Z"/>
+                    <path d="M296.78,158.05c0-.67.12-1.31.37-1.91s.58-1.11,1.01-1.56c.43-.44.95-.79,1.54-1.05s1.23-.38,1.91-.38,1.31.13,1.91.38c.59.26,1.11.61,1.56,1.05.44.44.79.96,1.05,1.56s.39,1.23.39,1.91-.13,1.34-.39,1.92c-.26.58-.61,1.1-1.05,1.54s-.96.79-1.56,1.03c-.6.25-1.23.37-1.91.37s-1.31-.12-1.91-.37c-.59-.25-1.11-.59-1.54-1.03-.43-.44-.77-.96-1.01-1.54-.25-.58-.37-1.22-.37-1.92Z"/>
+                  </svg>
+                </div>
+                <h3>Supporting international students into universities in the UK and beyond.</h3>
+                <p>An international education consultancy headquartered in London, with offices and counsellors across Nigeria, Ghana, Kenya, Morocco, Türkiye and Egypt.</p>
+                <div class="stats">
+                  <div><b>5,000+</b><span>Students supported since 2020</span></div>
+                  <div><b>150+</b><span>Partner universities</span></div>
+                  <div><b>7</b><span>Countries with offices</span></div>
+                </div>
+              </article>
+
+              <article class="cpanel p-ven" aria-label="New ventures">
+                <p class="label"><span class="dot coral" aria-hidden="true"></span>New ventures · Incubated in-house</p>
+                <h3>We incubate what comes next, then keep growing it as part of Zavel.</h3>
+                <p>Established companies and new ventures share the group's expertise, resources and infrastructure.</p>
+                <ol class="stages">
+                  <li><span>Stage 1</span><b>Test the idea</b></li>
+                  <li><span>Stage 2</span><b>Build the product</b></li>
+                  <li><span>Stage 3</span><b>Launch and win first customers</b></li>
+                  <li><span>Stage 4</span><b>Grow it as part of Zavel</b></li>
+                </ol>
+              </article>
+
+            </div>
+          </div>
+          <div class="slot cos-slot" id="slotCos" aria-hidden="true"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="board" id="board" aria-labelledby="boardTitle">
+    <div class="wrap board-grid">
+      <div class="board-copy">
+        <div class="board-head">
+          <p class="label"><svg class="mk" viewBox="23 30 55 40" aria-hidden="true"><path d="M37.5 30.5H77L66 45.5H26.5Z"/><path d="M33.5 54.5H72.5L62 69.5H23.5Z"/></svg>Leadership</p>
+          <h2 id="boardTitle">The <b>board.</b></h2>
+          <p>Zavel is led by its Group Chief Executive Officer and three Managing Directors. All four sit on the board.</p>
+        </div>
+        <ul class="people">
+          <li class="person" tabindex="0"><span class="ph"><img src="assets/team/ash.jpg" alt="" width="480" height="360" loading="lazy"></span><h3>Dr Ash Magrabi</h3><div class="meta"><span class="role">Group Chief Executive Officer</span><span class="chips"><span class="chip ceo">Group CEO</span><span class="chip bd">Board member</span></span></div></li>
+          <li class="person" tabindex="0"><span class="ph"><img src="assets/team/awab.jpg" alt="" width="228" height="171" loading="lazy"></span><h3>Awab Abdelfatah</h3><div class="meta"><span class="role">Managing Director</span><span class="chips"><span class="chip bd">Board member</span></span></div></li>
+          <li class="person" tabindex="0"><span class="ph"><img src="assets/team/ahmed.jpg" alt="" width="100" height="75" loading="lazy"></span><h3>Ahmed Abdel</h3><div class="meta"><span class="role">Managing Director</span><span class="chips"><span class="chip bd">Board member</span></span></div></li>
+          <li class="person" tabindex="0"><span class="ph"><img src="assets/team/thomas.jpg" alt="" width="200" height="150" loading="lazy"></span><h3>Thomas Holt</h3><div class="meta"><span class="role">Managing Director</span><span class="chips"><span class="chip bd">Board member</span></span></div></li>
+        </ul>
+      </div>
+      <div class="slot board-slot" id="slotBoard" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section class="close" id="close" aria-labelledby="closeTitle">
+    <div class="wrap">
+      <div class="slot close-slot" id="slotClose" aria-hidden="true"><svg class="fallback" viewBox="23 30 55 40"><path d="M37.5 30.5H77L66 45.5H26.5Z"/><path d="M33.5 54.5H72.5L62 69.5H23.5Z"/></svg></div>
+      <h2 id="closeTitle">Built for <em>momentum.</em></h2>
+      <p>We build, grow and launch companies.</p>
+      <footer class="foot">
+        <ul aria-label="Offices"><li>Oxford HQ</li><li>London</li><li>Cardiff</li><li>Manchester</li></ul>
+        <p>© 2026 Zavel</p>
+      </footer>
+    </div>
+  </section>
+</main>
+
+<script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/geometries/RoundedBoxGeometry.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script>
+(function(){
+  'use strict';
+  function boot(){ try { main(); } catch (err) { console.error(err); document.documentElement.classList.add('no-gl'); } }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+
+  function main(){
+    const root = document.documentElement;
+    root.classList.add('js');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const $ = (s, c) => (c || document).querySelector(s);
+    const $$ = (s, c) => Array.from((c || document).querySelectorAll(s));
+    const clamp = (v, a, b) => Math.min(b === undefined ? 1 : b, Math.max(a === undefined ? 0 : a, v));
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const damp = (dt, rate) => 1 - Math.exp(-dt * rate);
+    const ptr = { x: 0, y: 0 };
+    addEventListener('pointermove', e => { ptr.x = e.clientX / innerWidth - .5; ptr.y = e.clientY / innerHeight - .5; }, { passive: true });
+
+    /* film grain: hides gradient banding */
+    try {
+      const c = document.createElement('canvas'); c.width = c.height = 160;
+      const x = c.getContext('2d'), d = x.createImageData(160, 160);
+      for (let i = 0; i < d.data.length; i += 4){ const v = (Math.random() * 255) | 0; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
+      x.putImageData(d, 0, 0);
+      $('#grain').style.backgroundImage = 'url(' + c.toDataURL('image/png') + ')';
+    } catch (e) {}
+
+    /* manifesto: split into words that light up with scroll */
+    const manText = $('#manText'), words = [];
+    Array.from(manText.childNodes).forEach(node => {
+      const hl = node.nodeType === 1, frag = document.createDocumentFragment();
+      node.textContent.split(/(\s+)/).forEach(tok => {
+        if (!tok) return;
+        if (/^\s+$/.test(tok)){ frag.appendChild(document.createTextNode(tok)); return; }
+        const s = document.createElement('span'); s.className = 'w' + (hl ? ' hl' : ''); s.textContent = tok; frag.appendChild(s); words.push(s);
+      });
+      manText.replaceChild(frag, node);
+    });
+
+    /* references and measurements */
+    const nav = $('#nav'), bar = $('#bar');
+    const sec = { man: $('#manifesto'), vis: $('#vision'), cos: $('#companies'), board: $('#board'), close: $('#close') };
+    const discs = $$('#disc li'), meter = $$('#meter b');
+    const ctrack = $('#ctrack'), panels = $$('.cpanel'), tabs = $$('#tabs button');
+    const people = $$('.person'), links = $$('.navlinks a');
+    const M = { max: 1 };
+    function measure(){
+      const vh = innerHeight, sy = scrollY;
+      Object.keys(sec).forEach(k => { const el = sec[k], r = el.getBoundingClientRect(); M[k] = { top: r.top + sy, h: el.offsetHeight, span: Math.max(1, el.offsetHeight - vh) }; });
+      M.max = Math.max(1, root.scrollHeight - vh);
+    }
+    measure();
+    addEventListener('resize', measure);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+    setInterval(measure, 1200);
+    const local = k => clamp((scrollY - M[k].top) / M[k].span);
+
+    /* smooth scrolling */
+    let lenis = null;
+    if (!reduce && typeof window.Lenis === 'function'){
+      try { lenis = new window.Lenis({ lerp: .1, smoothWheel: true, wheelMultiplier: .9 }); } catch (e) { lenis = null; }
+    }
+    const scrollToY = y => { if (lenis) lenis.scrollTo(y, { duration: 1.5 }); else scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' }); };
+    $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
+      const id = a.getAttribute('href'), t = id.length > 1 ? document.querySelector(id) : null;
+      e.preventDefault();
+      scrollToY(id === '#top' || !t ? 0 : t.getBoundingClientRect().top + scrollY);
+    }));
+
+    /* companies slider: three held positions inside the pinned chapter */
+    const P_J = [.06, .5, .94];
+    tabs.forEach((b, j) => b.addEventListener('click', () => scrollToY(M.cos.top + M.cos.span * P_J[j] + 2)));
+    function panelFloat(p){
+      if (p <= P_J[0]) return 0;
+      if (p >= P_J[2]) return 2;
+      const seg = p < P_J[1] ? 0 : 1, a = P_J[seg], b = P_J[seg + 1];
+      return seg + ease(clamp(((p - a) / (b - a) - .2) / .6));
+    }
+
+    /* board: hover, focus or the row nearest the middle of the screen */
+    let hoverP = -1, activeP = -1;
+    people.forEach((p, i) => {
+      p.addEventListener('pointerenter', () => { hoverP = i; });
+      p.addEventListener('pointerleave', () => { if (hoverP === i) hoverP = -1; });
+      p.addEventListener('focus', () => { hoverP = i; });
+      p.addEventListener('blur', () => { if (hoverP === i) hoverP = -1; });
+    });
+
+    let litN = -1, visState = -1, tabN = -1, navOn = -2;
+    function updateDOM(){
+      const y = scrollY, vh = innerHeight;
+      nav.classList.toggle('solid', y > 24);
+      bar.style.transform = 'scaleX(' + (y / M.max).toFixed(4) + ')';
+
+      const lit = Math.round(clamp(local('man') * 1.2) * words.length);
+      if (lit !== litN){ litN = lit; words.forEach((w, i) => w.classList.toggle('on', i < lit)); }
+
+      const vp = local('vis'), vs = Math.min(4, Math.floor(vp * 5));
+      if (vs !== visState){ visState = vs; discs.forEach((li, i) => li.classList.toggle('on', vs < 4 && i === vs)); sec.vis.classList.toggle('one', vs === 4); }
+      meter.forEach((b, i) => { b.style.transform = 'scaleX(' + clamp(vp * 5 - i).toFixed(3) + ')'; });
+
+      const pf = panelFloat(local('cos'));
+      ctrack.style.transform = 'translate3d(' + (-pf * 100).toFixed(3) + '%,0,0)';
+      panels.forEach((p, j) => { p.style.opacity = (1 - Math.min(1, Math.abs(pf - j)) * .85).toFixed(3); });
+      const tj = Math.round(pf);
+      if (tj !== tabN){ tabN = tj; tabs.forEach((b, j) => b.setAttribute('aria-current', j === tj ? 'true' : 'false')); }
+
+      let best = -1;
+      const br = sec.board.getBoundingClientRect();
+      if (br.top < vh * .6 && br.bottom > vh * .4){
+        let bd = 1e9;
+        people.forEach((p, i) => { const r = p.getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - vh * .55); if (d < bd){ bd = d; best = i; } });
+      }
+      const ap = hoverP >= 0 ? hoverP : best;
+      if (ap !== activeP){ activeP = ap; people.forEach((p, i) => p.classList.toggle('on', i === ap)); }
+
+      let on = -1;
+      [sec.vis, sec.cos, sec.board].forEach((el, i) => { const r = el.getBoundingClientRect(); if (r.top <= vh * .45 && r.bottom > vh * .45) on = i; });
+      if (on !== navOn){ navOn = on; links.forEach((a, i) => a.classList.toggle('on', i === on)); }
+    }
+
+    /* ---------- 3D stage ---------- */
+    const stageEl = $('#stage');
+    const slotEl = { hero: $('#slotHero'), man: $('#slotMan'), vis: $('#slotVis'), cos: $('#slotCos'), board: $('#slotBoard'), close: $('#slotClose') };
+    let gl = null;
+    if (window.THREE && THREE.RoundedBoxGeometry && THREE.RoomEnvironment){
+      try { gl = createStage(); } catch (e) { console.warn('3D unavailable', e); gl = null; }
+    }
+    if (!gl) root.classList.add('no-gl');
+
+    function createStage(){
+      const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      let dpr = Math.min(devicePixelRatio || 1, innerWidth < 700 ? 1.75 : 1.5);
+      renderer.setPixelRatio(dpr);
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      renderer.toneMapping = THREE.NoToneMapping;
+      renderer.setClearColor(0x0a0518, 1);
+      stageEl.appendChild(renderer.domElement);
+
+      const lin = h => new THREE.Color(h).convertSRGBToLinear();
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(26, 1, .1, 200);
+      camera.position.set(0, 0, 16);
+      scene.add(camera);
+
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      scene.environment = pmrem.fromScene(new THREE.RoomEnvironment(), .04).texture;
+      pmrem.dispose();
+
+      scene.add(new THREE.HemisphereLight(0xe8e2ff, 0x140a2b, .35));
+      const key = new THREE.DirectionalLight(0xffffff, 1.05); key.position.set(4, 6, 8); scene.add(key);
+      const rim = new THREE.DirectionalLight(0xa58bff, 1.1); rim.position.set(-7, 2, -6); scene.add(rim);
+      const under = new THREE.DirectionalLight(0xffd9a0, .35); under.position.set(2, -6, 4); scene.add(under);
+
+      /* background: one opaque, dithered full-screen plane, so the glass has a soft glow to refract and nothing bands */
+      const bgU = {
+        uBase: { value: lin('#170b31') }, uEdge: { value: lin('#08040f') }, uGlow: { value: lin('#4a2fb5') },
+        uPos: { value: new THREE.Vector2(.72, .5) }, uR: { value: .38 }, uK: { value: 0 }, uAspect: { value: 1 }
+      };
+      const bg = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({
+        uniforms: bgU, depthWrite: false, depthTest: false, toneMapped: false,
+        vertexShader: 'varying vec2 vUv;\nvoid main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+        fragmentShader: [
+          'varying vec2 vUv;',
+          'uniform vec3 uBase; uniform vec3 uEdge; uniform vec3 uGlow; uniform vec2 uPos; uniform float uR; uniform float uK; uniform float uAspect;',
+          'float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }',
+          'void main(){',
+          '  vec2 q = (vUv - uPos) * vec2(uAspect, 1.0);',
+          '  float g = exp(-dot(q, q) / (uR * uR)) * uK;',
+          '  vec2 e = (vUv - 0.5) * vec2(uAspect, 1.0);',
+          '  float v = smoothstep(1.15, 0.2, length(e));',
+          '  gl_FragColor = vec4(mix(uEdge, uBase, v) + uGlow * g, 1.0);',
+          '  #include <encodings_fragment>',
+          '  gl_FragColor.rgb += (hash(gl_FragCoord.xy) - 0.5) / 255.0;',
+          '}'
+        ].join('\n')
+      }));
+      bg.renderOrder = -10; bg.frustumCulled = false; bg.position.z = -60; camera.add(bg);
+
+      /* the Zavel slab: a rounded bar sheared to the logo's slant (39 x 14 with a 10 slant) */
+      const W = 39 / 14, K = 10 / 14, HALF = Math.PI / 2;
+      const geo = new THREE.RoundedBoxGeometry(W, 1, .42, 5, .075);
+      geo.applyMatrix4(new THREE.Matrix4().set(1, K, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1));
+
+      const MAT = {
+        Y:  { glass: 0, color: lin('#ffe800'), metal: 0, rough: .3, cc: 1 },
+        Au: { glass: 0, color: lin('#e2b13c'), metal: 1, rough: .22, cc: .35 },
+        G:  { glass: 1, tint: lin('#2a1c63'), dist: 1.3, rough: .07, thick: .9 },
+        V:  { glass: 1, tint: lin('#7b2ff0'), dist: .5, rough: .1, thick: 1 }
+      };
+      const INK = lin('#2a1d55');
+      const GLOW = {
+        violet: [lin('#4a2fb5'), .55], deep: [lin('#3a2490'), .5], gold: [lin('#7a5410'), .6],
+        purple: [lin('#6b2ae0'), .62], coral: [lin('#7d2c45'), .5], warm: [lin('#6e4a0c'), .45]
+      };
+
+      const group = new THREE.Group(); scene.add(group);
+      const slabs = [0, 1, 2, 3].map(() => {
+        const holder = new THREE.Group(); holder.rotation.order = 'YXZ';
+        const om = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({ color: lin('#ffe800'), metalness: 0, roughness: .3, clearcoat: 1, clearcoatRoughness: .06, envMapIntensity: .65, dithering: true }));
+        const gm = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: .07, transmission: 1, thickness: .9, ior: 1.5, attenuationColor: lin('#2a1c63'), attenuationDistance: 1.3, clearcoat: 1, clearcoatRoughness: .04, envMapIntensity: 1.15, specularIntensity: 1, dithering: true }));
+        holder.add(om, gm); group.add(holder);
+        return { holder, om, gm, p: new THREE.Vector3(), r: new THREE.Vector3(), s: 1, g: 0,
+          oc: lin('#ffe800'), omet: 0, orough: .3, occ: 1, tint: lin('#2a1c63'), dist: 1.3, grough: .07, thick: .9 };
+      });
+
+      const ST = (x, y, z, rx, ry, rz, s, m) => ({ p: [x, y, z], r: [rx, ry, rz], s, m });
+      function pose(name, arg, trail, active){
+        if (name === 'hero' || name === 'man' || name === 'close'){
+          const tx = -1.05 - trail * 1.5, tz = -.95 - trail * .5;
+          const ry = name === 'man' ? -.92 : name === 'close' ? -.3 : -.48;
+          return { g: [.16, ry, 0], size: name === 'man' ? [3.8, 3.1] : [4.7, 3.1], glow: name === 'close' ? 'warm' : 'violet',
+            s: [ST(.607, .857, 0, 0, 0, 0, 1, 'Y'), ST(.393, -.857, 0, 0, 0, 0, 1, 'Y'),
+                ST(.607 + tx, .857, tz, 0, 0, 0, .97, 'G'), ST(.393 + tx, -.857, tz, 0, 0, 0, .97, 'G')] };
+        }
+        if (name === 'vis'){
+          const s = [];
+          for (let k = 0; k < 4; k++){ const on = k === arg; s.push(ST((1.5 - k) * .16 + (on ? -.3 : 0), (1.5 - k) * 1.3, on ? .75 : 0, 0, on ? .2 : 0, 0, on ? 1.05 : .93, on ? 'Y' : 'G')); }
+          return { g: [.12, -.58, 0], size: [3.9, 5.5], glow: 'deep', s };
+        }
+        if (name === 'one'){
+          const s = [];
+          for (let k = 0; k < 4; k++) s.push(ST((1.5 - k) * .107, (1.5 - k) * 1.09, 0, 0, 0, 0, 1, 'Y'));
+          return { g: [.14, -.7, 0], size: [3.8, 4.8], glow: 'warm', s };
+        }
+        if (name === 'plat'){
+          const s = [];
+          for (let k = 0; k < 4; k++) s.push(ST(k % 2 ? .08 : -.08, -.76 + k * .51, 0, -HALF, k % 2 ? .06 : -.06, 0, 1, 'Au'));
+          return { g: [.52, -.62, 0], size: [4.1, 3.3], glow: 'gold', s };
+        }
+        if (name === 'sn'){
+          const s = [];
+          for (let k = 0; k < 4; k++) s.push(ST(-1.95 + k * 1.3, -.95 + k * .62, .5 - k * .42, -HALF, .12, 0, .9, 'V'));
+          return { g: [.45, -.42, 0], size: [5.3, 3.4], glow: 'purple', s };
+        }
+        if (name === 'ven'){
+          const sc = [.52, .7, .88, 1.06], s = [];
+          for (let k = 0; k < 4; k++) s.push(ST((k - 1.5) * 1.3, -1.45 + W * sc[k] / 2, 0, 0, 0, HALF, sc[k], k === 3 ? 'Y' : 'G'));
+          return { g: [.1, -.5, 0], size: [5, 3.5], glow: 'coral', s };
+        }
+        const a = active < 0 ? 0 : active, s = [];
+        for (let k = 0; k < 4; k++){ const sc = k === 0 ? 1 : .9, on = k === a; s.push(ST((k - 1.5) * 1.22, -1.5 + W * sc / 2 + (on ? .3 : 0), on ? .45 : 0, 0, 0, HALF, sc, on ? 'Y' : 'G')); }
+        return { g: [.1, -.42, 0], size: [5, 3.9], glow: 'violet', s };
+      }
+
+      function stops(){
+        const vh = innerHeight, L = [];
+        L.push({ y: 0, n: 'hero', slot: 'hero' });
+        L.push({ y: M.man.top + M.man.span * .45, n: 'man', slot: 'man' });
+        for (let i = 0; i < 4; i++) L.push({ y: M.vis.top + M.vis.span * (i + .5) / 5, n: 'vis', a: i, slot: 'vis' });
+        L.push({ y: M.vis.top + M.vis.span * .9, n: 'one', slot: 'vis' });
+        ['plat', 'sn', 'ven'].forEach((n, j) => L.push({ y: M.cos.top + M.cos.span * P_J[j], n, slot: 'cos' }));
+        L.push({ y: M.board.top - vh * .15, n: 'board', slot: 'board' });
+        L.push({ y: M.board.top + M.board.h - vh * 1.05, n: 'board', slot: 'board' });
+        L.push({ y: M.max, n: 'close', slot: 'close' });
+        for (let i = 1; i < L.length; i++) if (L[i].y <= L[i - 1].y) L[i].y = L[i - 1].y + 1;
+        return L;
+      }
+
+      function size(){
+        const w = stageEl.clientWidth || innerWidth, h = stageEl.clientHeight || innerHeight;
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h; camera.updateProjectionMatrix();
+        const bh = 2 * 60 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * 1.04;
+        bg.scale.set(bh * camera.aspect, bh, 1);
+        bgU.uAspect.value = camera.aspect;
+      }
+      size();
+      addEventListener('resize', size);
+
+      const rectOf = el => { const b = el.getBoundingClientRect(); return { l: b.left, t: b.top, w: b.width, h: b.height }; };
+      const cur = { x: 0, y: 0, sc: 1, rx: 0, ry: 0, rz: 0, gx: .72, gy: .5, gk: 0, gc: lin('#4a2fb5'), trail: 0, px: 0, py: 0 };
+      const tmp = new THREE.Color();
+      let first = true, introStart = -1, frames = 0, acc = 0, lowGlass = false;
+
+      renderer.compile(scene, camera);
+
+      function render(dt, time, y, vel, active){
+        const w = stageEl.clientWidth || innerWidth, h = stageEl.clientHeight || innerHeight;
+        const L = stops();
+        let i = 0; while (i < L.length - 2 && y >= L[i + 1].y) i++;
+        const A = L[i], B = L[i + 1];
+        const f = ease(clamp(((y - A.y) / Math.max(1, B.y - A.y) - .18) / .64));
+        const k = first || reduce ? 1 : damp(dt, 5.5);
+        cur.trail = lerp(cur.trail, reduce ? 0 : clamp(Math.abs(vel) / 2600), first ? 1 : damp(dt, 3));
+        const pa = pose(A.n, A.a, cur.trail, active), pb = pose(B.n, B.a, cur.trail, active);
+
+        /* frame the composition into the slot boxes (blended between chapters) */
+        const ra = rectOf(slotEl[A.slot]), rb = A.slot === B.slot ? ra : rectOf(slotEl[B.slot]);
+        const r = { l: lerp(ra.l, rb.l, f), t: lerp(ra.t, rb.t, f), w: lerp(ra.w, rb.w, f), h: lerp(ra.h, rb.h, f) };
+        const vH = 2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), vW = vH * camera.aspect;
+        const cx = (r.l + r.w / 2) / w, cy = (r.t + r.h / 2) / h;
+        const sw = lerp(pa.size[0], pb.size[0], f), sh = lerp(pa.size[1], pb.size[1], f);
+        const tsc = Math.max(.05, Math.min((r.w / w * vW) / sw, (r.h / h * vH) / sh) * .9);
+        cur.x = lerp(cur.x, (cx - .5) * vW, k); cur.y = lerp(cur.y, (.5 - cy) * vH, k); cur.sc = lerp(cur.sc, tsc, k);
+
+        const pk = damp(dt, 3);
+        cur.px = lerp(cur.px, reduce ? 0 : ptr.x, pk); cur.py = lerp(cur.py, reduce ? 0 : ptr.y, pk);
+        const sway = reduce ? 0 : Math.sin(time * .45) * .05;
+        cur.rx = lerp(cur.rx, lerp(pa.g[0], pb.g[0], f) + cur.py * .16, k);
+        cur.ry = lerp(cur.ry, lerp(pa.g[1], pb.g[1], f) + cur.px * .3 + sway, k);
+        cur.rz = lerp(cur.rz, reduce ? 0 : clamp(-vel / 12000, -.09, .09), first ? 1 : damp(dt, 4));
+        group.position.set(cur.x, cur.y, 0);
+        group.scale.setScalar(cur.sc);
+        group.rotation.set(cur.rx, cur.ry, cur.rz);
+
+        const intro = introStart < 0 ? 0 : (reduce ? 1 : clamp((time - introStart) / 1.2));
+        slabs.forEach((sl, n) => {
+          const a = pa.s[n], b = pb.s[n];
+          sl.p.x = lerp(sl.p.x, lerp(a.p[0], b.p[0], f), k); sl.p.y = lerp(sl.p.y, lerp(a.p[1], b.p[1], f), k); sl.p.z = lerp(sl.p.z, lerp(a.p[2], b.p[2], f), k);
+          sl.r.x = lerp(sl.r.x, lerp(a.r[0], b.r[0], f), k); sl.r.y = lerp(sl.r.y, lerp(a.r[1], b.r[1], f), k); sl.r.z = lerp(sl.r.z, lerp(a.r[2], b.r[2], f), k);
+          sl.s = lerp(sl.s, lerp(a.s, b.s, f), k);
+
+          const ma = MAT[a.m], mb = MAT[b.m];
+          sl.g = lerp(sl.g, lerp(ma.glass, mb.glass, f), k);
+          const oA = ma.glass ? null : ma, oB = mb.glass ? null : mb;
+          if (oA || oB){
+            const o1 = oA || oB, o2 = oB || oA, t = oA && oB ? f : 0;
+            tmp.copy(o1.color).lerp(o2.color, t); sl.oc.lerp(tmp, k);
+            sl.omet = lerp(sl.omet, lerp(o1.metal, o2.metal, t), k);
+            sl.orough = lerp(sl.orough, lerp(o1.rough, o2.rough, t), k);
+            sl.occ = lerp(sl.occ, lerp(o1.cc, o2.cc, t), k);
+          }
+          const gA = ma.glass ? ma : null, gB = mb.glass ? mb : null;
+          if (gA || gB){
+            const g1 = gA || gB, g2 = gB || gA, t = gA && gB ? f : 0;
+            tmp.copy(g1.tint).lerp(g2.tint, t); sl.tint.lerp(tmp, k);
+            sl.dist = lerp(sl.dist, lerp(g1.dist, g2.dist, t), k);
+            sl.grough = lerp(sl.grough, lerp(g1.rough, g2.rough, t), k);
+            sl.thick = lerp(sl.thick, lerp(g1.thick, g2.thick, t), k);
+          }
+
+          const ie = ease(clamp(intro * 1.25 - n * .09));
+          const bob = reduce ? 0 : Math.sin(time * .9 + n * 1.7) * .035;
+          sl.holder.position.set(sl.p.x, sl.p.y + bob, sl.p.z - (1 - ie) * 2.4);
+          sl.holder.rotation.set(sl.r.x, sl.r.y - (1 - ie) * .9, sl.r.z);
+          const pulse = 1 - .1 * Math.sin(Math.PI * clamp(sl.g));
+          sl.holder.scale.setScalar(Math.max(.001, sl.s * pulse * ie));
+
+          const glassy = sl.g >= .5;
+          sl.gm.visible = glassy && !lowGlass;
+          sl.om.visible = !sl.gm.visible;
+          const om = sl.om.material;
+          if (glassy && lowGlass){ om.color.copy(INK); om.metalness = .3; om.roughness = .3; om.clearcoat = 1; }
+          else { om.color.copy(sl.oc); om.metalness = sl.omet; om.roughness = sl.orough; om.clearcoat = sl.occ; }
+          const gmm = sl.gm.material;
+          gmm.attenuationColor.copy(sl.tint); gmm.attenuationDistance = sl.dist; gmm.roughness = sl.grough; gmm.thickness = sl.thick;
+        });
+
+        const GA = GLOW[pa.glow], GB = GLOW[pb.glow];
+        tmp.copy(GA[0]).lerp(GB[0], f); cur.gc.lerp(tmp, k);
+        cur.gk = lerp(cur.gk, lerp(GA[1], GB[1], f), k);
+        cur.gx = lerp(cur.gx, cx, k); cur.gy = lerp(cur.gy, 1 - cy, k);
+        bgU.uGlow.value.copy(cur.gc);
+        bgU.uK.value = cur.gk * clamp(intro * 1.4);
+        bgU.uPos.value.set(cur.gx, cur.gy);
+        bgU.uR.value = clamp(Math.max(r.w / w, r.h / h) * .55, .18, .6);
+
+        renderer.render(scene, camera);
+        if (first){ first = false; introStart = time; stageEl.classList.add('on'); }
+
+        /* adaptive quality: drop resolution first, then the glass, if this machine struggles */
+        frames++;
+        if (frames > 90 && frames <= 270) acc += dt;
+        if (frames === 270){ const avg = acc / 180; acc = 0; if (avg > .026 && dpr > 1){ dpr = 1; renderer.setPixelRatio(1); size(); } }
+        if (frames > 330 && frames <= 510) acc += dt;
+        if (frames === 510 && acc / 180 > .03) lowGlass = true;
+      }
+      return { render };
+    }
+
+    /* ---------- loop ---------- */
+    let last = performance.now(), lastY = scrollY, vel = 0;
+    function frame(now){
+      const dt = Math.min(.05, Math.max(.001, (now - last) / 1000)); last = now;
+      if (lenis) lenis.raf(now);
+      const y = scrollY;
+      vel = lerp(vel, (y - lastY) / dt, damp(dt, 10)); lastY = y;
+      updateDOM();
+      if (gl){
+        try { gl.render(dt, now / 1000, y, vel, activeP); }
+        catch (e) { console.error(e); gl = null; root.classList.add('no-gl'); stageEl.classList.remove('on'); }
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+})();
+</script>
+</body>
+</html>
