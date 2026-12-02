@@ -199,7 +199,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .chip.ceo{border-color:rgba(255,232,0,.45);color:var(--volt)}
 .person.on h3{color:var(--text);font-weight:500}
 .person.on .chip.bd{border-color:var(--text-2);color:var(--text)}
-.person .remit{grid-column:2 / -1;font-size:14px;line-height:1.5;color:var(--text-2);max-width:52ch}
+.person:focus-visible{outline:2px solid var(--volt);outline-offset:6px;border-radius:8px}
 .board-slot{grid-column:8 / span 5;position:sticky;top:16vh;height:66vh;align-self:start}
 
 /* close */
@@ -312,7 +312,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     </div>
     <div class="wrap">
       <dl class="facts rise d4">
-        <div class="fact"><dt>People across our companies</dt><dd>200+</dd></div>
+        <div class="fact"><dt>Team members</dt><dd>200+</dd></div>
         <div class="fact"><dt>Countries with offices</dt><dd>7</dd></div>
         <div class="fact"><dt>Disciplines working as one</dt><dd>4</dd></div>
       </dl>
@@ -324,7 +324,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       <div class="wrap man-grid">
         <div class="man-copy">
           <p class="label"><svg class="mk" viewBox="23 30 55 40" aria-hidden="true"><path d="M37.5 30.5H77L66 45.5H26.5Z"/><path d="M33.5 54.5H72.5L62 69.5H23.5Z"/></svg>What we do</p>
-          <p class="man-text" id="manText">We give the companies we work with the <b>AI, technology, marketing and sales</b> to reach more people. We back new ventures from first idea to first customers, then keep growing them with Zavel.</p>
+          <p class="man-text" id="manText">We give the companies in our group the <b>AI, technology, marketing and sales</b> to reach more people. We incubate new ventures from first idea to first customers, then keep growing them as part of Zavel.</p>
         </div>
         <div class="slot man-slot" id="slotMan" aria-hidden="true"></div>
       </div>
@@ -343,7 +343,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
             <li><span class="tick" aria-hidden="true"></span><h3>Sales</h3><p>We run the sales programmes that turn that reach into customers.</p></li>
             <li><span class="tick" aria-hidden="true"></span><h3>Company building</h3><p>We shape where each company goes next, and how it gets there.</p></li>
           </ol>
-          <p class="as-one"><strong>Working as one.</strong> Established companies and new ventures share one team's expertise, resources and infrastructure.</p>
+          <p class="as-one"><strong>Working as one.</strong> Our established companies and new ventures share the group's expertise, resources and infrastructure.</p>
           <div class="meter" id="meter" aria-hidden="true"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
         </div>
         <div class="slot vis-slot" id="slotVis" aria-hidden="true"></div>
@@ -357,8 +357,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
         <div class="cos-head">
           <div>
             <p class="label"><svg class="mk" viewBox="23 30 55 40" aria-hidden="true"><path d="M37.5 30.5H77L66 45.5H26.5Z"/><path d="M33.5 54.5H72.5L62 69.5H23.5Z"/></svg>Our companies</p>
-            <h2 id="cosTitle">Companies we work with, <b>and keep growing.</b></h2>
-            <p class="cos-sub">Zavel works alongside Platinum Education Services and Study Now, and is home to the new ventures we build and back.</p>
+            <h2 id="cosTitle">Companies we build, <b>and keep growing.</b></h2>
+            <p class="cos-sub">Zavel is the parent company of Platinum Education Services, the majority shareholder of Study Now and home to the new ventures we incubate.</p>
           </div>
           <nav class="tabs" id="tabs" aria-label="Group companies">
             <button type="button" aria-current="true">Platinum</button>
@@ -371,7 +371,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
             <div class="ctrack" id="ctrack">
 
               <article class="cpanel p-plat" aria-label="Platinum Education Services">
-                <p class="label"><span class="dot gold" aria-hidden="true"></span>Sister company · UK students</p>
+                <p class="label"><span class="dot gold" aria-hidden="true"></span>Group company · UK students</p>
                 <div class="logo"><img src="assets/platinum-logo-light.png" alt="Platinum Education Services" width="800" height="180"></div>
                 <h3>Helping UK students apply for degree study, including adults returning to education.</h3>
                 <p>A free service for students, founded in Oxford in 2018, with offices in Oxford, London, Cardiff and Manchester and an admissions office in Egypt.</p>
@@ -383,7 +383,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
               </article>
 
               <article class="cpanel p-sn" aria-label="Study Now">
-                <p class="label"><span class="dot violet" aria-hidden="true"></span>Sister company · International students</p>
+                <p class="label"><span class="dot violet" aria-hidden="true"></span>Majority owned · International students</p>
                 <div class="logo">
                   <svg viewBox="0 0 342.15 222.5" role="img" aria-label="Study Now">
                     <path d="M110.19,79.88c0,4.68-1.21,9.08-3.33,12.9-4.56,8.22-13.32,13.79-23.36,13.79H20.51v-19.98h62.76c.08,0,.15,0,.23,0s.15,0,.23,0c3.59-.12,6.48-3.08,6.48-6.7s-2.89-6.58-6.48-6.7c-.08,0-.15,0-.23,0s-.15,0-.23,0h-39.52c-10.22,0-19.05-6.06-23.29-14.85-1.730-3.57-2.7-7.59-2.7-11.84s.97-8.29,2.7-11.86c4.24-8.79,13.07-14.83,23.29-14.83h63.05v19.98h-63.05c-3.71,0-6.71,3-6.71,6.71s3,6.71,6.71,6.71h40.21c9.81.16,18.35,5.63,22.84,13.66,2.16,3.85,3.39,8.28,3.39,13.01Z"/>
@@ -409,14 +409,14 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
               </article>
 
               <article class="cpanel p-ven" aria-label="New ventures">
-                <p class="label"><span class="dot coral" aria-hidden="true"></span>New ventures · Built and backed by Zavel</p>
-                <h3>We build and back what comes next, then keep growing it with Zavel.</h3>
-                <p>Every venture gets Zavel's AI, technology, marketing and sales from day one.</p>
+                <p class="label"><span class="dot coral" aria-hidden="true"></span>New ventures · Incubated in-house</p>
+                <h3>We incubate what comes next, then keep growing it as part of Zavel.</h3>
+                <p>Established companies and new ventures share the group's expertise, resources and infrastructure.</p>
                 <ol class="stages">
                   <li><span>Stage 1</span><b>Test the idea</b></li>
                   <li><span>Stage 2</span><b>Build the product</b></li>
                   <li><span>Stage 3</span><b>Launch and win first customers</b></li>
-                  <li><span>Stage 4</span><b>Grow it with Zavel</b></li>
+                  <li><span>Stage 4</span><b>Grow it as part of Zavel</b></li>
                 </ol>
               </article>
 
@@ -434,13 +434,13 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
         <div class="board-head">
           <p class="label"><svg class="mk" viewBox="23 30 55 40" aria-hidden="true"><path d="M37.5 30.5H77L66 45.5H26.5Z"/><path d="M33.5 54.5H72.5L62 69.5H23.5Z"/></svg>Leadership</p>
           <h2 id="boardTitle">The <b>board.</b></h2>
-          <p>Zavel is led by a board of three directors.</p>
+          <p>Zavel is led by its Group Chief Executive Officer and three Managing Directors. All four sit on the board.</p>
         </div>
         <ul class="people">
-          <!-- TODO: confirm each director's one-line remit, and swap in higher-resolution photos for Awab and Ahmed. -->
-          <li class="person"><span class="ph"><img src="assets/team/awab.jpg" alt="" width="228" height="171" loading="lazy"></span><h3>Awab Abdelfatah</h3><div class="meta"><span class="role">Director</span><span class="chips"><span class="chip bd">Board member</span></span></div><p class="remit"><span class="todo">Remit to confirm</span></p></li>
-          <li class="person"><span class="ph"><img src="assets/team/ahmed.jpg" alt="" width="100" height="75" loading="lazy"></span><h3>Ahmed Abdelfatah</h3><div class="meta"><span class="role">Director</span><span class="chips"><span class="chip bd">Board member</span></span></div><p class="remit"><span class="todo">Remit to confirm</span></p></li>
-          <li class="person"><span class="ph"><img src="assets/team/thomas.jpg" alt="" width="200" height="150" loading="lazy"></span><h3>Thomas Holt</h3><div class="meta"><span class="role">Director</span><span class="chips"><span class="chip bd">Board member</span></span></div><p class="remit">Leads Zavel's ventures, from first idea to first customers.</p></li>
+          <li class="person" tabindex="0"><span class="ph"><img src="assets/team/ash.jpg" alt="" width="480" height="360" loading="lazy"></span><h3>Dr Ash Magrabi</h3><div class="meta"><span class="role">Group Chief Executive Officer</span><span class="chips"><span class="chip ceo">Group CEO</span><span class="chip bd">Board member</span></span></div></li>
+          <li class="person" tabindex="0"><span class="ph"><img src="assets/team/awab.jpg" alt="" width="228" height="171" loading="lazy"></span><h3>Awab Abdelfatah</h3><div class="meta"><span class="role">Managing Director</span><span class="chips"><span class="chip bd">Board member</span></span></div></li>
+          <li class="person" tabindex="0"><span class="ph"><img src="assets/team/ahmed.jpg" alt="" width="100" height="75" loading="lazy"></span><h3>Ahmed Abdel</h3><div class="meta"><span class="role">Managing Director</span><span class="chips"><span class="chip bd">Board member</span></span></div></li>
+          <li class="person" tabindex="0"><span class="ph"><img src="assets/team/thomas.jpg" alt="" width="200" height="150" loading="lazy"></span><h3>Thomas Holt</h3><div class="meta"><span class="role">Managing Director</span><span class="chips"><span class="chip bd">Board member</span></span></div></li>
         </ul>
       </div>
       <div class="slot board-slot" id="slotBoard" aria-hidden="true"></div>
