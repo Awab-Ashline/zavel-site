@@ -5,7 +5,7 @@ One-page scrolling site for Zavel: the vision, the companies (Platinum Education
 ## View it
 
 - **Live:** served by GitHub Pages from the `main` branch. The link is in the repository's About panel.
-- **On your computer:** open `index.html` in Chrome, Edge or Safari. It needs an internet connection for the 3D library and the Montserrat font.
+- **On your computer:** open `index.html` in Chrome, Edge or Safari. Serve the folder locally (for example `npx serve`) so the fonts load; opening the file directly also works.
 
 The page is marked `noindex`, so search engines are asked not to list it.
 
@@ -16,8 +16,11 @@ The page is marked `noindex`, so search engines are asked not to list it.
 | `index.html` | The whole page: layout, styles and the 3D scene |
 | `assets/platinum-logo-light.png` | Platinum logo, recoloured for dark backgrounds |
 | `assets/team/` | Board photos, cropped to the slanted frame |
+| `assets/vendor/` | three.js r147 (with RoomEnvironment and RoundedBoxGeometry) and Lenis 1.1.13, bundled so the site has no outside dependencies |
+| `assets/fonts/` | Montserrat variable font (SIL Open Font License) |
+| `assets/og-image.jpg` | Preview image shown when the link is shared |
 
-Libraries load from jsDelivr at pinned versions: three.js r147 (with RoomEnvironment and RoundedBoxGeometry) and Lenis 1.1.13 for smooth scrolling. Montserrat comes from Google Fonts.
+Everything the page needs is in this repository, so it works offline and on any static host.
 
 ## Making changes
 
