@@ -23,7 +23,7 @@
 <style>
 @font-face{font-family:"Montserrat";font-style:normal;font-display:swap;font-weight:100 900;src:url(assets/fonts/montserrat-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"Montserrat";font-style:normal;font-display:swap;font-weight:100 900;src:url(assets/fonts/montserrat-latin-ext-wght-normal.woff2) format("woff2");unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-/* Layout: a fixed 3D stage sits behind pinned chapters. Each chapter has an empty "slot" box; the Zavel slabs are framed into that box every frame, so the CSS layout decides where the 3D sits at every screen size and it is never cropped. */
+/* Layout: a fixed 3D stage sits behind pinned chapters. The stage is one continuous world that the camera travels through as the page scrolls. Each chapter has an empty "slot" box; the camera frames its subject into that box every frame, so the CSS layout decides where the 3D sits at every screen size and it is never cropped. */
 :root{
   color-scheme: dark;
   --bg:#140a2b;
@@ -86,6 +86,12 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .dot{width:16px;height:10px;flex:none;clip-path:polygon(28% 0,100% 0,72% 100%,0 100%)}
 .dot.gold{background:var(--gold)}.dot.violet{background:var(--violet)}.dot.coral{background:var(--coral)}
 .slot{position:relative;min-width:0;pointer-events:none}
+.js:not(.no-gl) .slot{pointer-events:auto;cursor:grab;touch-action:pan-y}
+.dragging,.dragging *{cursor:grabbing!important;-webkit-user-select:none;user-select:none}
+.hint{position:absolute;left:50%;bottom:0;transform:translateX(-50%);display:none;align-items:center;gap:8px;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:rgba(20,10,43,.5);font-size:12px;font-weight:500;line-height:1;color:var(--text-2);white-space:nowrap;pointer-events:none;transition:opacity .6s}
+.hint svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.js:not(.no-gl) .hint{display:inline-flex}
+.dragged .hint,.travel .hint{opacity:0}
 .fallback{display:none;position:absolute;left:50%;top:50%;width:min(70%,320px);height:auto;transform:translate(-50%,-50%);fill:var(--volt)}
 .no-gl .fallback{display:block}
 .pin{position:sticky;top:0;height:100vh;height:100svh;display:flex;align-items:center}
@@ -264,6 +270,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   .cos-head{padding-bottom:14px;gap:12px}
   .cos-head h2{font-size:clamp(24px,6.4vw,32px);margin-top:8px}
   .cos-slot{order:-1;height:22vh;height:22svh}
+  .cos-slot .hint{display:none!important}
+  .hero-slot .hint{bottom:-16px}
   .cpanel{gap:12px}
   .cpanel .logo{height:40px}
   .cpanel h3{font-size:19px}
@@ -294,7 +302,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 @media (prefers-reduced-motion:reduce){
   .rise{animation:none}
   #stage{transition:none}
-  .js .man-text .w,.disc p,.as-one,.btn,.btn svg{transition:none}
+  .js .man-text .w,.disc p,.as-one,.btn,.btn svg,.hint{transition:none}
 }
 </style>
 </head>
@@ -326,7 +334,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
           <a class="btn" href="#board">Meet the board</a>
         </div>
       </div>
-      <div class="slot hero-slot" id="slotHero" aria-hidden="true"><svg class="fallback" viewBox="23 30 55 40"><path d="M37.5 30.5H77L66 45.5H26.5Z"/><path d="M33.5 54.5H72.5L62 69.5H23.5Z"/></svg></div>
+      <div class="slot hero-slot" id="slotHero" aria-hidden="true"><svg class="fallback" viewBox="23 30 55 40"><path d="M37.5 30.5H77L66 45.5H26.5Z"/><path d="M33.5 54.5H72.5L62 69.5H23.5Z"/></svg><span class="hint"><svg viewBox="0 0 20 20"><path d="M3 10h14M6.5 6.5 3 10l3.5 3.5M13.5 6.5 17 10l-3.5 3.5"/></svg>Drag to rotate</span></div>
     </div>
     <div class="wrap">
       <dl class="facts rise d4">
@@ -440,7 +448,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 
             </div>
           </div>
-          <div class="slot cos-slot" id="slotCos" aria-hidden="true"></div>
+          <div class="slot cos-slot" id="slotCos" aria-hidden="true"><span class="hint"><svg viewBox="0 0 20 20"><path d="M3 10h14M6.5 6.5 3 10l3.5 3.5M13.5 6.5 17 10l-3.5 3.5"/></svg>Drag to rotate</span></div>
         </div>
       </div>
     </div>
@@ -635,28 +643,33 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       stageEl.appendChild(renderer.domElement);
 
       const lin = h => new THREE.Color(h).convertSRGBToLinear();
+      const rad = THREE.MathUtils.degToRad, V3 = () => new THREE.Vector3();
+      const smooth = t => t * t * (3 - 2 * t);
       const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(26, 1, .1, 200);
-      camera.position.set(0, 0, 16);
+      const camera = new THREE.PerspectiveCamera(26, 1, .1, 300);
       scene.add(camera);
+      scene.fog = new THREE.Fog(0x170b31, 20, 32);
 
       const pmrem = new THREE.PMREMGenerator(renderer);
       scene.environment = pmrem.fromScene(new THREE.RoomEnvironment(), .04).texture;
       pmrem.dispose();
 
       scene.add(new THREE.HemisphereLight(0xe8e2ff, 0x140a2b, .35));
-      const key = new THREE.DirectionalLight(0xffffff, 1.05); key.position.set(4, 6, 8); scene.add(key);
-      const rim = new THREE.DirectionalLight(0xa58bff, 1.1); rim.position.set(-7, 2, -6); scene.add(rim);
-      const under = new THREE.DirectionalLight(0xffd9a0, .35); under.position.set(2, -6, 4); scene.add(under);
+      /* the three lights ride with the camera, so every stop is lit the way it was composed */
+      [[0xffffff, 1.05, 4, 6, 8], [0xa58bff, 1.1, -7, 2, -6], [0xffd9a0, .35, 2, -6, 4]].forEach(a => {
+        const l = new THREE.DirectionalLight(a[0], a[1]);
+        l.position.set(a[2], a[3], a[4] - 16); l.target.position.set(0, 0, -16);
+        camera.add(l, l.target);
+      });
 
-      /* background: one opaque, dithered full-screen plane, so the glass has a soft glow to refract and nothing bands */
+      /* background: one opaque, dithered full-screen quad drawn in screen space, so the glass has a soft glow to refract and nothing bands */
       const bgU = {
         uBase: { value: lin('#170b31') }, uEdge: { value: lin('#08040f') }, uGlow: { value: lin('#4a2fb5') },
         uPos: { value: new THREE.Vector2(.72, .5) }, uR: { value: .38 }, uK: { value: 0 }, uAspect: { value: 1 }
       };
-      const bg = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({
-        uniforms: bgU, depthWrite: false, depthTest: false, toneMapped: false,
-        vertexShader: 'varying vec2 vUv;\nvoid main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      const bg = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+        uniforms: bgU, depthWrite: false, depthTest: false, toneMapped: false, fog: false,
+        vertexShader: 'varying vec2 vUv;\nvoid main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
         fragmentShader: [
           'varying vec2 vUv;',
           'uniform vec3 uBase; uniform vec3 uEdge; uniform vec3 uGlow; uniform vec2 uPos; uniform float uR; uniform float uK; uniform float uAspect;',
@@ -672,7 +685,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
           '}'
         ].join('\n')
       }));
-      bg.renderOrder = -10; bg.frustumCulled = false; bg.position.z = -60; camera.add(bg);
+      bg.renderOrder = -10; bg.frustumCulled = false; scene.add(bg);
 
       /* the Zavel slab: a rounded bar sheared to the logo's slant (39 x 14 with a 10 slant) */
       const W = 39 / 14, K = 10 / 14, HALF = Math.PI / 2;
@@ -690,16 +703,6 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
         violet: [lin('#4a2fb5'), .55], deep: [lin('#3a2490'), .5], gold: [lin('#7a5410'), .6],
         purple: [lin('#6b2ae0'), .62], coral: [lin('#7d2c45'), .5], warm: [lin('#6e4a0c'), .45]
       };
-
-      const group = new THREE.Group(); scene.add(group);
-      const slabs = [0, 1, 2, 3].map(() => {
-        const holder = new THREE.Group(); holder.rotation.order = 'YXZ';
-        const om = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({ color: lin('#ffe800'), metalness: 0, roughness: .3, clearcoat: 1, clearcoatRoughness: .06, envMapIntensity: .65, dithering: true }));
-        const gm = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: .07, transmission: 1, thickness: .9, ior: 1.5, attenuationColor: lin('#2a1c63'), attenuationDistance: 1.3, clearcoat: 1, clearcoatRoughness: .04, envMapIntensity: 1.15, specularIntensity: 1, dithering: true }));
-        holder.add(om, gm); group.add(holder);
-        return { holder, om, gm, p: new THREE.Vector3(), r: new THREE.Vector3(), s: 1, g: 0,
-          oc: lin('#ffe800'), omet: 0, orough: .3, occ: 1, tint: lin('#2a1c63'), dist: 1.3, grough: .07, thick: .9 };
-      });
 
       const ST = (x, y, z, rx, ry, rz, s, m) => ({ p: [x, y, z], r: [rx, ry, rz], s, m });
       function pose(name, arg, trail, active){
@@ -740,6 +743,101 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
         return { g: [.1, -.42, 0], size: [5, 3.9], glow: 'violet', s };
       }
 
+      /* ---------- the world ----------
+         Seven zones stand along a road that bears left into the distance. The camera travels the near side of it,
+         so each zone slides out to the right as it is left behind and the next one comes out of the haze ahead.
+         Each leg is [heading in degrees left of straight ahead, length, rise]. */
+      const ZONE = { hero: 0, man: 0, vis: 1, one: 1, plat: 2, sn: 3, ven: 4, board: 5, close: 6 };
+      const REST = ['hero', 'vis', 'plat', 'sn', 'ven', 'board', 'close'];
+      const LEGS = [[74, 22, 1.4], [61, 22, -1], [56, 22, .8], [45, 22, -.6], [50, 22, .9], [45, 24, -.5]];
+      const POOL = [['#5a3df0', -2], ['#4a35d8', -3.1], ['#c8922a', -1.9], ['#8a3dff', -1.75], ['#e0506a', -2.05], ['#5a3df0', -2.05], ['#d49a2a', -2]];
+
+      const mkSlab = parent => {
+        const holder = new THREE.Group(); holder.rotation.order = 'YXZ';
+        const om = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({ color: lin('#ffe800'), metalness: 0, roughness: .3, clearcoat: 1, clearcoatRoughness: .06, envMapIntensity: .65, dithering: true }));
+        const gm = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: .07, transmission: 1, thickness: .9, ior: 1.5, attenuationColor: lin('#2a1c63'), attenuationDistance: 1.3, clearcoat: 1, clearcoatRoughness: .04, envMapIntensity: 1.15, specularIntensity: 1, dithering: true }));
+        holder.add(om, gm); parent.add(holder);
+        return { holder, om, gm, p: V3(), r: V3(), s: 1, g: 0,
+          oc: lin('#ffe800'), omet: 0, orough: .3, occ: 1, tint: lin('#2a1c63'), dist: 1.3, grough: .07, thick: .9 };
+      };
+
+      /* a soft pool of light on the floor under each zone */
+      const discTex = (() => {
+        const c = document.createElement('canvas'); c.width = c.height = 128;
+        const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+        g.addColorStop(0, 'rgba(255,255,255,.8)'); g.addColorStop(.35, 'rgba(255,255,255,.28)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+        x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+        return new THREE.CanvasTexture(c);
+      })();
+      const poolGeo = new THREE.CircleGeometry(4.4, 48);
+
+      const zones = [], at = V3(), road = [];
+      for (let i = 0; i < 7; i++){
+        const g = new THREE.Group(); g.rotation.order = 'YXZ'; g.position.copy(at); scene.add(g);
+        const pool = new THREE.Mesh(poolGeo, new THREE.MeshBasicMaterial({ map: discTex, color: lin(POOL[i][0]), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+        pool.rotation.x = -HALF; pool.position.copy(at); pool.position.y += POOL[i][1]; pool.renderOrder = -5; scene.add(pool);
+        zones.push({ i, g, pool, pos: at.clone(), slabs: [0, 1, 2, 3].map(() => mkSlab(g)), rot: { x: 0, y: 0, v: 0 } });
+        road.push(at.clone());
+        if (i < 6){ const L = LEGS[i], a = rad(L[0]); at.x -= Math.sin(a) * L[1]; at.y += L[2]; at.z -= Math.cos(a) * L[1]; }
+      }
+
+      /* where the camera will roughly be, so nothing is scattered in its way */
+      const sph = (o, c, az, el, d) => o.set(c.x + d * Math.cos(el) * Math.sin(az), c.y + d * Math.sin(el), c.z + d * Math.cos(el) * Math.cos(az));
+      const lanes = [15, 22].map(d => [['hero'], ['man'], ['vis', 0], ['one'], ['plat'], ['sn'], ['ven'], ['board'], ['close']].map(q => { const P = pose(q[0], q[1], 0, 0); return sph(V3(), zones[ZONE[q[0]]].pos, -P.g[1], P.g[0], d); }));
+      const segD = (() => { const ab = V3(), ap = V3(); return (p, a, b) => { ab.subVectors(b, a); ap.subVectors(p, a); const t = clamp(ap.dot(ab) / Math.max(1e-6, ab.lengthSq())); return ap.addScaledVector(ab, -t).length(); }; })();
+      const clearOfCamera = (p, r) => lanes.every(l => l.every((a, i) => i === l.length - 1 || segD(p, a, l[i + 1]) > r));
+      let seed = 20260212;
+      const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+      const alongRoad = (o, spreadX, yLo, yHi, spreadZ) => {
+        const i = Math.min(5, Math.floor(rnd() * 6)), t = rnd() * 1.3 - .15;
+        return o.lerpVectors(road[i], road[i + 1], t).add(V3().set((rnd() - .5) * spreadX, yLo + rnd() * (yHi - yLo), (rnd() - .5) * spreadZ));
+      };
+
+      /* flecks: tiny slanted bars adrift in the air, which is what makes the travel readable */
+      const fleckTex = (() => {
+        const c = document.createElement('canvas'); c.width = c.height = 64;
+        const x = c.getContext('2d'); x.fillStyle = '#fff'; x.shadowColor = '#fff'; x.shadowBlur = 5;
+        x.beginPath(); x.moveTo(22, 22); x.lineTo(56, 22); x.lineTo(42, 42); x.lineTo(8, 42); x.closePath(); x.fill();
+        return new THREE.CanvasTexture(c);
+      })();
+      const fleckV = 'uniform float uSize; uniform float uScale; uniform float uCap; uniform float uNear; uniform float uFar; varying float vFade;\nvoid main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); float z = max(-mv.z, .001); gl_PointSize = min(uSize * uScale / z, uCap); vFade = (1.0 - smoothstep(uNear, uFar, z)) * smoothstep(2.5, 7.0, z); gl_Position = projectionMatrix * mv; }';
+      const fleckF = 'uniform sampler2D map; uniform vec3 uColor; uniform float uOpacity; varying float vFade;\nvoid main(){ float a = texture2D(map, vec2(gl_PointCoord.x, 1.0 - gl_PointCoord.y)).a * uOpacity * vFade; if (a < .004) discard; gl_FragColor = vec4(uColor, a);\n#include <encodings_fragment>\n}';
+      const flecks = [[900, .085, '#c4b6ff', .8], [240, .14, '#8f7de8', .45], [120, .095, '#ffe800', .75]].map(a => {
+        const arr = new Float32Array(a[0] * 3), p = V3();
+        for (let n = 0; n < a[0]; n++){
+          let tries = 0;
+          do { alongRoad(p, 44, -5, 9, 44); } while (!clearOfCamera(p, 4.5) && ++tries < 12);
+          arr[n * 3] = p.x; arr[n * 3 + 1] = p.y; arr[n * 3 + 2] = p.z;
+        }
+        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(arr, 3));
+        const pts = new THREE.Points(g, new THREE.ShaderMaterial({
+          uniforms: { map: { value: fleckTex }, uColor: { value: lin(a[2]) }, uOpacity: { value: a[3] }, uSize: { value: a[1] }, uScale: { value: 1 }, uCap: { value: 30 }, uNear: { value: 20 }, uFar: { value: 32 } },
+          vertexShader: fleckV, fragmentShader: fleckF, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+        pts.frustumCulled = false; scene.add(pts);
+        return pts;
+      });
+
+      /* drift: small dark slabs hanging beyond the road, so there is always something further away */
+      (() => {
+        const N = 56, mat = new THREE.MeshStandardMaterial({ color: INK, metalness: .35, roughness: .35, envMapIntensity: .6, transparent: true });
+        /* fade these out with distance, rather than fogging them to a flat colour */
+        mat.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <fog_fragment>', '#ifdef USE_FOG\n\tgl_FragColor.a *= 1.0 - smoothstep( fogNear, fogFar, vFogDepth );\n#endif'); };
+        const m = new THREE.InstancedMesh(geo, mat, N);
+        const o = new THREE.Object3D(), p = V3(), h = V3(), far = V3();
+        for (let n = 0; n < N; n++){
+          let tries = 0;
+          do {
+            const i = Math.min(5, Math.floor(rnd() * 6)), a = rad(LEGS[i][0]);
+            h.set(-Math.sin(a), 0, -Math.cos(a)); far.set(Math.cos(a), 0, -Math.sin(a));
+            p.lerpVectors(road[i], road[i + 1], rnd() * 1.2 - .1).addScaledVector(far, 7 + rnd() * 20).addScaledVector(h, (rnd() - .5) * 6);
+            p.y += rnd() * 15 - 5;
+          } while ((zones.some(z => z.pos.distanceTo(p) < 11) || !clearOfCamera(p, 8)) && ++tries < 30);
+          o.position.copy(p); o.rotation.set(rnd() * 6.28, rnd() * 6.28, rnd() * 6.28); o.scale.setScalar(.16 + rnd() * rnd() * .5); o.updateMatrix();
+          m.setMatrixAt(n, o.matrix);
+        }
+        m.frustumCulled = false; scene.add(m);
+      })();
+
       function stops(){
         const vh = innerHeight, L = [];
         L.push({ y: 0, n: 'hero', slot: 'hero' });
@@ -750,60 +848,71 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
         L.push({ y: M.board.top - vh * .15, n: 'board', slot: 'board' });
         L.push({ y: M.board.top + M.board.h - vh * 1.05, n: 'board', slot: 'board' });
         L.push({ y: M.max, n: 'close', slot: 'close' });
-        for (let i = 1; i < L.length; i++) if (L[i].y <= L[i - 1].y) L[i].y = L[i - 1].y + 1;
+        for (let i = 0; i < L.length; i++){ L[i].z = ZONE[L[i].n]; if (i && L[i].y <= L[i - 1].y) L[i].y = L[i - 1].y + 1; }
         return L;
       }
 
+      const FIT = .8;
+      let tanV = Math.tan(rad(13));
       function size(){
         const w = stageEl.clientWidth || innerWidth, h = stageEl.clientHeight || innerHeight;
         renderer.setSize(w, h, false);
-        camera.aspect = w / h; camera.updateProjectionMatrix();
-        const bh = 2 * 60 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * 1.04;
-        bg.scale.set(bh * camera.aspect, bh, 1);
+        camera.aspect = w / h;
+        /* keep the narrow side of the screen at about the same angle of view, so a phone is not left with a telephoto lens */
+        tanV = Math.min(Math.tan(rad(23)), Math.max(Math.tan(rad(13)), Math.tan(rad(10.5)) / camera.aspect));
+        camera.fov = THREE.MathUtils.radToDeg(Math.atan(tanV) * 2);
+        camera.updateProjectionMatrix();
         bgU.uAspect.value = camera.aspect;
+        const px = renderer.getPixelRatio();
+        flecks.forEach(p => { p.material.uniforms.uScale.value = h * px / 2 / tanV; p.material.uniforms.uCap.value = 26 * px; });
       }
       size();
       addEventListener('resize', size);
 
+      /* drag a zone to turn it; it eases back when let go */
+      const drag = { on: false, zone: 0, x: 0, y: 0, t: 0, id: -1 };
+      let focusZ = 0, over = false;
+      Object.keys(slotEl).forEach(key => {
+        const el = slotEl[key];
+        el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') over = true; });
+        el.addEventListener('pointerleave', () => { over = false; });
+        el.addEventListener('pointerdown', e => {
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          drag.on = true; drag.zone = focusZ; drag.x = e.clientX; drag.y = e.clientY; drag.t = performance.now(); drag.id = e.pointerId;
+          zones[focusZ].rot.v = 0;
+          try { el.setPointerCapture(e.pointerId); } catch (err) {}
+          root.classList.add('dragging');
+        });
+        el.addEventListener('pointermove', e => {
+          if (!drag.on || e.pointerId !== drag.id) return;
+          const R = zones[drag.zone].rot, dx = e.clientX - drag.x, dy = e.clientY - drag.y, now = performance.now();
+          R.y += dx * .008; R.x = clamp(R.x + dy * .004, -.4, .4);
+          R.v = lerp(R.v, dx * .008 / (Math.max(8, now - drag.t) / 1000), .5);
+          drag.x = e.clientX; drag.y = e.clientY; drag.t = now;
+          if (Math.abs(dx) > 2) root.classList.add('dragged');
+        });
+        const end = e => {
+          if (!drag.on || e.pointerId !== drag.id) return;
+          const R = zones[drag.zone].rot;
+          R.v = performance.now() - drag.t > 120 ? 0 : clamp(R.v, -9, 9);
+          drag.on = false; root.classList.remove('dragging');
+        };
+        el.addEventListener('pointerup', end);
+        el.addEventListener('pointercancel', end);
+      });
+
       const rectOf = el => { const b = el.getBoundingClientRect(); return { l: b.left, t: b.top, w: b.width, h: b.height }; };
-      const cur = { x: 0, y: 0, sc: 1, rx: 0, ry: 0, rz: 0, gx: .72, gy: .5, gk: 0, gc: lin('#4a2fb5'), trail: 0, px: 0, py: 0 };
+      const fitD = (P, r, w, h) => Math.max(P.size[0] / (Math.max(.1, r.w / w) * FIT) / (2 * tanV * camera.aspect), P.size[1] / (Math.max(.1, r.h / h) * FIT) / (2 * tanV));
+      const UP = new THREE.Vector3(0, 1, 0);
+      const cA = V3(), cB = V3(), dPos = V3(), dTgt = V3(), vd = V3(), vr = V3(), vu = V3();
+      const cur = { pos: V3(), tgt: V3(), cx: .72, cy: .5, fd: 18, bank: 0, rz: 0, gx: .72, gy: .5, gk: 0, gc: lin('#4a2fb5'), trail: 0, px: 0, py: 0, hov: 0 };
       const tmp = new THREE.Color();
-      let first = true, introStart = -1, frames = 0, acc = 0, lowGlass = false;
+      let first = true, introStart = -1, frames = 0, acc = 0, lowGlass = false, wasMoving = false;
 
-      renderer.compile(scene, camera);
-
-      function render(dt, time, y, vel, active){
-        const w = stageEl.clientWidth || innerWidth, h = stageEl.clientHeight || innerHeight;
-        const L = stops();
-        let i = 0; while (i < L.length - 2 && y >= L[i + 1].y) i++;
-        const A = L[i], B = L[i + 1];
-        const f = ease(clamp(((y - A.y) / Math.max(1, B.y - A.y) - .18) / .64));
-        const k = first || reduce ? 1 : damp(dt, 5.5);
-        cur.trail = lerp(cur.trail, reduce ? 0 : clamp(Math.abs(vel) / 2600), first ? 1 : damp(dt, 3));
-        const pa = pose(A.n, A.a, cur.trail, active), pb = pose(B.n, B.a, cur.trail, active);
-
-        /* frame the composition into the slot boxes (blended between chapters) */
-        const ra = rectOf(slotEl[A.slot]), rb = A.slot === B.slot ? ra : rectOf(slotEl[B.slot]);
-        const r = { l: lerp(ra.l, rb.l, f), t: lerp(ra.t, rb.t, f), w: lerp(ra.w, rb.w, f), h: lerp(ra.h, rb.h, f) };
-        const vH = 2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), vW = vH * camera.aspect;
-        const cx = (r.l + r.w / 2) / w, cy = (r.t + r.h / 2) / h;
-        const sw = lerp(pa.size[0], pb.size[0], f), sh = lerp(pa.size[1], pb.size[1], f);
-        const tsc = Math.max(.05, Math.min((r.w / w * vW) / sw, (r.h / h * vH) / sh) * .9);
-        cur.x = lerp(cur.x, (cx - .5) * vW, k); cur.y = lerp(cur.y, (.5 - cy) * vH, k); cur.sc = lerp(cur.sc, tsc, k);
-
-        const pk = damp(dt, 3);
-        cur.px = lerp(cur.px, reduce ? 0 : ptr.x, pk); cur.py = lerp(cur.py, reduce ? 0 : ptr.y, pk);
-        const sway = reduce ? 0 : Math.sin(time * .45) * .05;
-        cur.rx = lerp(cur.rx, lerp(pa.g[0], pb.g[0], f) + cur.py * .16, k);
-        cur.ry = lerp(cur.ry, lerp(pa.g[1], pb.g[1], f) + cur.px * .3 + sway, k);
-        cur.rz = lerp(cur.rz, reduce ? 0 : clamp(-vel / 12000, -.09, .09), first ? 1 : damp(dt, 4));
-        group.position.set(cur.x, cur.y, 0);
-        group.scale.setScalar(cur.sc);
-        group.rotation.set(cur.rx, cur.ry, cur.rz);
-
-        const intro = introStart < 0 ? 0 : (reduce ? 1 : clamp((time - introStart) / 1.2));
-        slabs.forEach((sl, n) => {
-          const a = pa.s[n], b = pb.s[n];
+      /* move one zone's four slabs toward a blend of two poses */
+      function drive(zn, a4, b4, f, k, time, intro, spread){
+        zn.slabs.forEach((sl, n) => {
+          const a = a4[n], b = b4[n];
           sl.p.x = lerp(sl.p.x, lerp(a.p[0], b.p[0], f), k); sl.p.y = lerp(sl.p.y, lerp(a.p[1], b.p[1], f), k); sl.p.z = lerp(sl.p.z, lerp(a.p[2], b.p[2], f), k);
           sl.r.x = lerp(sl.r.x, lerp(a.r[0], b.r[0], f), k); sl.r.y = lerp(sl.r.y, lerp(a.r[1], b.r[1], f), k); sl.r.z = lerp(sl.r.z, lerp(a.r[2], b.r[2], f), k);
           sl.s = lerp(sl.s, lerp(a.s, b.s, f), k);
@@ -828,8 +937,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
           }
 
           const ie = ease(clamp(intro * 1.25 - n * .09));
-          const bob = reduce ? 0 : Math.sin(time * .9 + n * 1.7) * .035;
-          sl.holder.position.set(sl.p.x, sl.p.y + bob, sl.p.z - (1 - ie) * 2.4);
+          const bob = reduce ? 0 : Math.sin(time * .9 + n * 1.7 + zn.i) * .035;
+          sl.holder.position.set(sl.p.x * spread, sl.p.y * spread + bob, sl.p.z * spread - (1 - ie) * 2.4);
           sl.holder.rotation.set(sl.r.x, sl.r.y - (1 - ie) * .9, sl.r.z);
           const pulse = 1 - .1 * Math.sin(Math.PI * clamp(sl.g));
           sl.holder.scale.setScalar(Math.max(.001, sl.s * pulse * ie));
@@ -843,6 +952,79 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
           const gmm = sl.gm.material;
           gmm.attenuationColor.copy(sl.tint); gmm.attenuationDistance = sl.dist; gmm.roughness = sl.grough; gmm.thickness = sl.thick;
         });
+      }
+      zones.forEach(zn => { const P = pose(REST[zn.i], 0, 0, 0); drive(zn, P.s, P.s, 0, 1, 0, 1, 1); });
+
+      renderer.compile(scene, camera);
+
+      function render(dt, time, y, vel, active){
+        const w = stageEl.clientWidth || innerWidth, h = stageEl.clientHeight || innerHeight;
+        const L = stops();
+        let i = 0; while (i < L.length - 2 && y >= L[i + 1].y) i++;
+        const A = L[i], B = L[i + 1], travel = A.z !== B.z;
+        let f = ease(clamp(((y - A.y) / Math.max(1, B.y - A.y) - .18) / .64));
+        if (reduce && travel) f = f < .5 ? 0 : 1;
+        const k = first || reduce ? 1 : damp(dt, 5.5);
+        cur.trail = lerp(cur.trail, reduce ? 0 : clamp(Math.abs(vel) / 2600), first ? 1 : damp(dt, 3));
+        const pa = pose(A.n, A.a, cur.trail, active), pb = pose(B.n, B.a, cur.trail, active);
+
+        /* where the subject should land on screen: the slot box (blended between chapters) */
+        const ra = rectOf(slotEl[A.slot]), rb = A.slot === B.slot ? ra : rectOf(slotEl[B.slot]);
+        const r = { l: lerp(ra.l, rb.l, f), t: lerp(ra.t, rb.t, f), w: lerp(ra.w, rb.w, f), h: lerp(ra.h, rb.h, f) };
+        const cx = (r.l + r.w / 2) / w, cy = (r.t + r.h / 2) / h;
+
+        /* where the camera should be: orbiting inside a zone, or travelling the road between two */
+        const zA = zones[A.z], zB = zones[B.z], dA = fitD(pa, ra, w, h), dB = fitD(pb, rb, w, h), dist = lerp(dA, dB, f);
+        if (!travel){
+          sph(dPos, zA.pos, lerp(-pa.g[1], -pb.g[1], f), lerp(pa.g[0], pb.g[0], f), dist);
+          dTgt.copy(zA.pos);
+        } else {
+          sph(cA, zA.pos, -pa.g[1], pa.g[0], dA); sph(cB, zB.pos, -pb.g[1], pb.g[0], dB);
+          dPos.lerpVectors(cA, cB, f); dPos.y += Math.sin(Math.PI * f) * 1.1;
+          dTgt.lerpVectors(zA.pos, zB.pos, ease(clamp((f - .06) * 1.6)));
+        }
+        cur.pos.lerp(dPos, k); cur.tgt.lerp(dTgt, k);
+        cur.cx = lerp(cur.cx, clamp(cx, -.35, 1.35), k); cur.cy = lerp(cur.cy, clamp(cy, -.35, 1.35), k);
+        cur.fd = lerp(cur.fd, dist, k);
+        cur.bank = lerp(cur.bank, travel && !reduce ? Math.sin(Math.PI * f) * .045 : 0, k);
+
+        const pk = damp(dt, 3);
+        cur.px = lerp(cur.px, reduce ? 0 : ptr.x, pk); cur.py = lerp(cur.py, reduce ? 0 : ptr.y, pk);
+        const sway = reduce ? 0 : Math.sin(time * .45) * .05;
+        cur.rz = lerp(cur.rz, reduce ? 0 : clamp(-vel / 12000, -.09, .09), first ? 1 : damp(dt, 4));
+        vd.subVectors(cur.tgt, cur.pos); const dd = Math.max(.001, vd.length()); vd.multiplyScalar(1 / dd);
+        vr.crossVectors(vd, UP).normalize(); vu.crossVectors(vr, vd);
+        camera.position.copy(cur.pos).addScaledVector(vr, -dd * (cur.px * .3 + sway)).addScaledVector(vu, dd * cur.py * .16);
+        camera.up.copy(UP); camera.lookAt(cur.tgt); camera.rotateZ(cur.bank - cur.rz);
+        /* shift the lens, not the aim, so the subject sits in its slot without being skewed */
+        camera.setViewOffset(w, h, (.5 - cur.cx) * w, (.5 - cur.cy) * h, w, h);
+        camera.updateMatrixWorld();
+
+        /* haze: whatever is well beyond the subject is not there yet */
+        const near = cur.fd + 3.5, far = cur.fd + 13;
+        scene.fog.near = near; scene.fog.far = far;
+        flecks.forEach(p => { p.material.uniforms.uNear.value = near - 2; p.material.uniforms.uFar.value = far + 4; });
+
+        const intro = introStart < 0 ? 0 : (reduce ? 1 : clamp((time - introStart) / 1.2));
+        focusZ = f < .5 ? A.z : B.z;
+        const moving = travel && f > .02 && f < .98;
+        if (moving !== wasMoving){ wasMoving = moving; root.classList.toggle('travel', moving); }
+        cur.hov = lerp(cur.hov, over || drag.on ? 1 : 0, damp(dt, 6));
+        zones.forEach((zn, zi) => {
+          const R = zn.rot;
+          if (!(drag.on && drag.zone === zi)){
+            R.y += R.v * dt; R.v *= Math.exp(-dt * 2.4);
+            if (Math.abs(R.v) < .3){ R.y = Math.atan2(Math.sin(R.y), Math.cos(R.y)); R.y = lerp(R.y, 0, damp(dt, 1.8)); }
+            R.x = lerp(R.x, 0, damp(dt, 3));
+          }
+          zn.g.rotation.set(R.x, R.y, 0);
+          const dc = zn.pos.distanceTo(camera.position), live = zi === A.z || zi === B.z;
+          zn.g.visible = zn.pool.visible = live && dc < far + 3;
+          zn.pool.material.opacity = .5 * (1 - smooth(clamp((dc - near + 2) / (far - near)))) * clamp(intro * 1.4);
+          if (!live) return;
+          const both = zi === A.z && zi === B.z;
+          drive(zn, (zi === A.z ? pa : pb).s, (zi === B.z ? pb : pa).s, both ? f : 0, k, time, intro, 1 + (zi === focusZ ? cur.hov * .06 : 0));
+        });
 
         const GA = GLOW[pa.glow], GB = GLOW[pb.glow];
         tmp.copy(GA[0]).lerp(GB[0], f); cur.gc.lerp(tmp, k);
@@ -852,6 +1034,10 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
         bgU.uK.value = cur.gk * clamp(intro * 1.4);
         bgU.uPos.value.set(cur.gx, cur.gy);
         bgU.uR.value = clamp(Math.max(r.w / w, r.h / h) * .55, .18, .6);
+        /* haze takes the colour of the glow behind the subject, so a distant zone fades in rather than showing as a silhouette */
+        const vv = smooth(clamp((1.15 - Math.hypot((cur.gx - .5) * camera.aspect, cur.gy - .5)) / .95)), gk = bgU.uK.value;
+        scene.fog.color.copy(bgU.uEdge.value).lerp(bgU.uBase.value, vv);
+        scene.fog.color.r += cur.gc.r * gk; scene.fog.color.g += cur.gc.g * gk; scene.fog.color.b += cur.gc.b * gk;
 
         renderer.render(scene, camera);
         if (first){ first = false; introStart = time; stageEl.classList.add('on'); }
