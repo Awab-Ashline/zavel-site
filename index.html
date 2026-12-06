@@ -220,13 +220,39 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .partner-head h2{font-size:clamp(40px,5.2vw,80px);letter-spacing:-.045em;line-height:.98}
 .partner-head > p:not(.label){color:var(--text-2);font-size:17px;max-width:46ch}
 .partner-sub{margin:clamp(36px,6vh,60px) 0 0;font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--text-2)}
-.tracks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px;margin-top:14px;border-top:1px solid var(--line)}
-.tracks li{display:grid;gap:6px;align-content:start;padding:18px 0;border-bottom:1px solid var(--line)}
-.tracks h4,.steps h4{margin:0;font-size:18px;font-weight:500;letter-spacing:-.015em;line-height:1.25}
-.tracks p,.steps p{font-size:14px;line-height:1.5;color:var(--text-2)}
-.steps{margin-top:14px;border-top:1px solid var(--line)}
-.steps li{display:grid;grid-template-columns:48px minmax(0,1fr);gap:4px 8px;padding:16px 0;border-bottom:1px solid var(--line)}
-.steps .n{grid-row:span 2;padding-top:3px;font-size:14px;font-weight:600;color:var(--volt);font-variant-numeric:tabular-nums}
+.tracks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+.track{--c:var(--volt);position:relative;display:grid;gap:8px;align-content:start;padding:20px 20px 22px;border:1px solid var(--line);border-radius:18px;background:rgba(20,10,43,.55);overflow:hidden;transition:transform .5s var(--ease), border-color .5s, background .5s}
+.track::before{content:"";position:absolute;inset:0;background:radial-gradient(260px circle at var(--mx,30%) var(--my,0%),color-mix(in srgb,var(--c) 20%,transparent),transparent 70%);opacity:0;transition:opacity .45s;pointer-events:none}
+.track > *{position:relative}
+.t-tech{--c:var(--violet)}.t-idea{--c:var(--coral)}.t-biz{--c:var(--gold)}
+.tracks .track:hover{border-color:color-mix(in srgb,var(--c) 50%,transparent);background:rgba(30,16,62,.7)}
+.js .tracks .track:hover,.tracks .track:hover{transform:translateY(-4px)}
+.track:hover::before{opacity:1}
+.ico{width:46px;height:46px;margin-bottom:6px;border-radius:13px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 28%,transparent);transition:transform .5s var(--ease), box-shadow .5s}
+.ico svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.track:hover .ico{transform:rotate(-6deg) scale(1.06);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 55%,transparent),0 0 22px color-mix(in srgb,var(--c) 35%,transparent)}
+.tracks h4,.journey h4{margin:0;font-size:18px;font-weight:500;letter-spacing:-.015em;line-height:1.25}
+.tracks p,.journey p{font-size:14px;line-height:1.5;color:var(--text-2)}
+.journey{--p:0;position:relative;margin-top:22px}
+.journey ol{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.journey li{display:grid;gap:8px;align-content:start}
+.journey h4{margin-top:8px}
+.rail{position:absolute;left:20px;right:calc((100% - 48px) / 4 - 20px);top:19px;height:2px;background:var(--line);border-radius:2px}
+.rail i{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,var(--volt),var(--gold));box-shadow:0 0 14px rgba(255,232,0,.45);transform-origin:0 50%;transform:scaleX(var(--p))}
+.node{position:relative;z-index:1;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line-2);background:var(--bg);font-size:13px;font-weight:600;color:var(--text-2);font-variant-numeric:tabular-nums;transition:background .5s, color .5s, border-color .5s, box-shadow .6s, transform .6s var(--ease)}
+.journey li.on .node{background:var(--volt);border-color:var(--volt);color:#140a2b;box-shadow:0 0 0 6px rgba(255,232,0,.12),0 0 26px rgba(255,232,0,.4);transform:scale(1.06)}
+.js .journey li h4,.js .journey li p{transition:color .5s, opacity .5s}
+.js .journey li:not(.on) h4{color:var(--text-2)}
+.js .journey li:not(.on) p{opacity:.55}
+.ribbon{overflow:hidden;border-block:1px solid var(--line);padding-block:clamp(14px,2.4vh,22px);margin-bottom:clamp(56px,9vh,110px);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.ribbon-track{display:flex;align-items:center;gap:clamp(20px,2.4vw,36px);width:max-content;padding-right:clamp(20px,2.4vw,36px);animation:marquee 42s linear infinite}
+.ribbon span{font-size:clamp(30px,4vw,60px);font-weight:300;letter-spacing:-.035em;line-height:1.1;white-space:nowrap;color:transparent;-webkit-text-stroke:1px rgba(245,242,252,.42)}
+.ribbon span.f{color:var(--text);-webkit-text-stroke:0}
+.ribbon .mk{width:clamp(22px,2.2vw,32px);height:auto}
+@keyframes marquee{to{transform:translateX(-50%)}}
+.ribbon:hover .ribbon-track{animation-play-state:paused}
+.rv [data-reveal]{opacity:0;transform:translateY(26px)}
+.rv [data-reveal].in{opacity:1;transform:none;transition:opacity .9s var(--ease) calc(var(--d,0) * 90ms), transform .9s var(--ease) calc(var(--d,0) * 90ms), border-color .5s, background .5s}
 .partner .ctas{align-items:center;gap:16px;margin-top:clamp(28px,4vh,40px)}
 .partner .ctas .note{font-size:13px;color:var(--text-2)}
 .partner-slot{grid-column:8 / span 5;position:sticky;top:16vh;height:66vh;align-self:start}
@@ -310,6 +336,12 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   .navlinks a{font-size:13px;padding:8px 10px}
   .navlinks a[href="#vision"],.navlinks a[href="#board"]{display:none}
   .tracks{grid-template-columns:minmax(0,1fr)}
+  .journey ol{grid-template-columns:minmax(0,1fr);gap:22px}
+  .journey li{grid-template-columns:40px minmax(0,1fr);gap:4px 14px}
+  .journey .node{grid-row:span 2}
+  .journey h4{margin-top:9px}
+  .rail{left:19px;right:auto;top:20px;bottom:40px;width:2px;height:auto}
+  .rail i{transform-origin:50% 0;transform:scaleY(var(--p))}
   .nav .btn{height:34px;padding:0 12px;margin-left:4px}
   .l-long{display:none}.l-short{display:inline}
   .cos-sub,.cpanel > p:not(.label){display:none}
@@ -323,6 +355,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   .rise{animation:none}
   #stage{transition:none}
   .js .man-text .w,.disc p,.as-one,.btn,.btn svg,.hint{transition:none}
+  .ribbon-track{animation:none}
+  .rv [data-reveal]{opacity:1;transform:none}
 }
 </style>
 </head>
@@ -494,28 +528,32 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   </section>
 
   <section class="partner" id="partner" aria-labelledby="partnerTitle">
+    <div class="ribbon" aria-hidden="true"><div class="ribbon-track"><span class="f">Sales</span><svg class="mk" viewBox="23 30 55 40" aria-hidden="true"><path d="M37.5 30.5H77L66 45.5H26.5Z"/><path d="M33.5 54.5H72.5L62 69.5H23.5Z"/></svg><span>Marketing</span><svg class="mk" viewBox="23 30 55 40" aria-hidden="true"><path d="M37.5 30.5H77L66 45.5H26.5Z"/><path d="M33.5 54.5H72.5L62 69.5H23.5Z"/></svg><span class="f">Restructuring</span><svg class="mk" viewBox="23 30 55 40" aria-hidden="true"><path d="M37.5 30.5H77L66 45.5H26.5Z"/><path d="M33.5 54.5H72.5L62 69.5H23.5Z"/></svg><span>Engineering</span><svg class="mk" viewBox="23 30 55 40" aria-hidden="true"><path d="M37.5 30.5H77L66 45.5H26.5Z"/><path d="M33.5 54.5H72.5L62 69.5H23.5Z"/></svg><span class="f">Go-to-market</span><svg class="mk" viewBox="23 30 55 40" aria-hidden="true"><path d="M37.5 30.5H77L66 45.5H26.5Z"/><path d="M33.5 54.5H72.5L62 69.5H23.5Z"/></svg><span>AI</span><svg class="mk" viewBox="23 30 55 40" aria-hidden="true"><path d="M37.5 30.5H77L66 45.5H26.5Z"/><path d="M33.5 54.5H72.5L62 69.5H23.5Z"/></svg><span class="f">Sales</span><svg class="mk" viewBox="23 30 55 40" aria-hidden="true"><path d="M37.5 30.5H77L66 45.5H26.5Z"/><path d="M33.5 54.5H72.5L62 69.5H23.5Z"/></svg><span>Marketing</span><svg class="mk" viewBox="23 30 55 40" aria-hidden="true"><path d="M37.5 30.5H77L66 45.5H26.5Z"/><path d="M33.5 54.5H72.5L62 69.5H23.5Z"/></svg><span class="f">Restructuring</span><svg class="mk" viewBox="23 30 55 40" aria-hidden="true"><path d="M37.5 30.5H77L66 45.5H26.5Z"/><path d="M33.5 54.5H72.5L62 69.5H23.5Z"/></svg><span>Engineering</span><svg class="mk" viewBox="23 30 55 40" aria-hidden="true"><path d="M37.5 30.5H77L66 45.5H26.5Z"/><path d="M33.5 54.5H72.5L62 69.5H23.5Z"/></svg><span class="f">Go-to-market</span><svg class="mk" viewBox="23 30 55 40" aria-hidden="true"><path d="M37.5 30.5H77L66 45.5H26.5Z"/><path d="M33.5 54.5H72.5L62 69.5H23.5Z"/></svg><span>AI</span><svg class="mk" viewBox="23 30 55 40" aria-hidden="true"><path d="M37.5 30.5H77L66 45.5H26.5Z"/><path d="M33.5 54.5H72.5L62 69.5H23.5Z"/></svg></div></div>
     <div class="wrap partner-grid">
       <div class="partner-copy">
-        <div class="partner-head">
+        <div class="partner-head" data-reveal>
           <p class="label"><svg class="mk" viewBox="23 30 55 40" aria-hidden="true"><path d="M37.5 30.5H77L66 45.5H26.5Z"/><path d="M33.5 54.5H72.5L62 69.5H23.5Z"/></svg>Partner with Zavel</p>
           <h2 id="partnerTitle">You built it. <b>We'll sell it.</b></h2>
           <p>Zavel partners with founders and companies to sell, market and restructure what they've built. We work as part of your team, and we only win when you do.</p>
         </div>
         <h3 class="partner-sub">Who we work with</h3>
         <ul class="tracks">
-          <li><h4>AI startups</h4><p>You've built something that works. We take it to market.</p></li>
-          <li><h4>Tech startups</h4><p>SaaS, apps and platforms with a product but no sales engine.</p></li>
-          <li><h4>Founders with an idea</h4><p>Our engineering team builds the first version with you.</p></li>
-          <li><h4>Established businesses</h4><p>Trading companies ready to restructure and grow.</p></li>
+          <li class="track t-ai" data-reveal style="--d:0"><span class="ico"><svg viewBox="0 0 32 32"><path d="M15 4c.8 5.6 2.9 7.7 8.5 8.5-5.6.8-7.7 2.9-8.5 8.5-.8-5.6-2.9-7.7-8.5-8.5C12.1 11.7 14.2 9.6 15 4z"/><path d="M25 20c.4 2.4 1.2 3.2 3.6 3.6-2.4.4-3.2 1.2-3.6 3.6-.4-2.4-1.2-3.2-3.6-3.6 2.4-.4 3.2-1.2 3.6-3.6z"/></svg></span><h4>AI startups</h4><p>You've built something that works. We take it to market.</p></li>
+          <li class="track t-tech" data-reveal style="--d:1"><span class="ico"><svg viewBox="0 0 32 32"><rect x="4" y="6" width="24" height="20" rx="3"/><path d="M4 11h24"/><path d="M7.5 8.5h.01M10.5 8.5h.01"/><rect x="8" y="15" width="7" height="7" rx="1.5"/><path d="M18.5 16h6M18.5 19h6M18.5 22h4"/></svg></span><h4>Tech startups</h4><p>SaaS, apps and platforms with a product but no sales engine.</p></li>
+          <li class="track t-idea" data-reveal style="--d:2"><span class="ico"><svg viewBox="0 0 32 32"><path d="M16 4a8 8 0 0 0-4.8 14.4c.9.7 1.4 1.7 1.4 2.8V22h6.8v-.8c0-1.1.5-2.1 1.4-2.8A8 8 0 0 0 16 4z"/><path d="M13 25.5h6M14 28.5h4"/></svg></span><h4>Founders with an idea</h4><p>Our engineering team builds the first version with you.</p></li>
+          <li class="track t-biz" data-reveal style="--d:3"><span class="ico"><svg viewBox="0 0 32 32"><path d="M5 27h22"/><rect x="7" y="18" width="4.5" height="9" rx="1"/><rect x="13.75" y="13" width="4.5" height="14" rx="1"/><rect x="20.5" y="7" width="4.5" height="20" rx="1"/></svg></span><h4>Established businesses</h4><p>Trading companies ready to restructure and grow.</p></li>
         </ul>
         <h3 class="partner-sub">How it works</h3>
-        <ol class="steps">
-          <li><span class="n">01</span><h4>Book a call</h4><p>Tell us what you've built and where you're stuck.</p></li>
-          <li><span class="n">02</span><h4>Deep dive</h4><p>Under NDA, we look at your product, customers, numbers and team.</p></li>
-          <li><span class="n">03</span><h4>Proposal</h4><p>A partnership shaped around what your business needs.</p></li>
-          <li><span class="n">04</span><h4>Grow</h4><p>Sales, marketing and restructuring, run alongside you against targets we agree together.</p></li>
-        </ol>
-        <div class="ctas">
+        <div class="journey" id="journey">
+          <div class="rail" aria-hidden="true"><i></i></div>
+          <ol>
+            <li><span class="node">01</span><h4>Book a call</h4><p>Tell us what you've built and where you're stuck.</p></li>
+            <li><span class="node">02</span><h4>Deep dive</h4><p>Under NDA, we look at your product, customers, numbers and team.</p></li>
+            <li><span class="node">03</span><h4>Proposal</h4><p>A partnership shaped around what your business needs.</p></li>
+            <li><span class="node">04</span><h4>Grow</h4><p>Sales, marketing and restructuring, run alongside you against targets we agree together.</p></li>
+          </ol>
+        </div>
+        <div class="ctas" data-reveal>
           <!-- BOOKING: swap this mailto for the booking page link once it exists (also used in the Founders route below). -->
           <a class="btn primary" href="mailto:contact@zavel.ai?subject=Book%20a%20partner%20call">Book a call <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
           <span class="note">30 minutes, no commitment</span>
@@ -532,9 +570,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       <p id="contact">Investing, partnering or building something of your own? Talk to the board.</p>
       <!-- contact@zavel.ai must be receiving mail before launch. -->
       <ul class="routes">
-        <li><h3>Investors</h3><p>Talk to the board about Zavel and what we are building.</p><a href="mailto:contact@zavel.ai?subject=Investor%20enquiry">Investor enquiry <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
-        <li><h3>Partners</h3><p>Work with Zavel and our companies.</p><a href="mailto:contact@zavel.ai?subject=Partnership%20enquiry">Partnership enquiry <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
-        <li><h3>Founders</h3><p>Bring us a venture that needs AI, technology, marketing and sales behind it.</p><a href="mailto:contact@zavel.ai?subject=Book%20a%20partner%20call">Book a call <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
+        <li data-reveal style="--d:0"><h3>Investors</h3><p>Talk to the board about Zavel and what we are building.</p><a href="mailto:contact@zavel.ai?subject=Investor%20enquiry">Investor enquiry <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
+        <li data-reveal style="--d:1"><h3>Partners</h3><p>Work with Zavel and our companies.</p><a href="mailto:contact@zavel.ai?subject=Partnership%20enquiry">Partnership enquiry <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
+        <li data-reveal style="--d:2"><h3>Founders</h3><p>Bring us a venture that needs AI, technology, marketing and sales behind it.</p><a href="mailto:contact@zavel.ai?subject=Book%20a%20partner%20call">Book a call <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
       </ul>
       <div class="ctas">
         <a class="btn primary" href="mailto:contact@zavel.ai">contact@zavel.ai <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
@@ -600,6 +638,34 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     const discs = $$('#disc li'), meter = $$('#meter b');
     const ctrack = $('#ctrack'), panels = $$('.cpanel'), tabs = $$('#tabs button');
     const people = $$('.person'), links = $$('.navlinks a');
+    const journey = $('#journey'), jsteps = $$('#journey li');
+    let jP = -1, jOn = -1;
+
+    /* reveal sections as they come into view */
+    if (!reduce && 'IntersectionObserver' in window){
+      root.classList.add('rv');
+      const io = new IntersectionObserver(es => es.forEach(e => {
+        if (!e.isIntersecting) return;
+        const el = e.target; el.classList.add('in'); io.unobserve(el);
+        setTimeout(() => { el.style.transitionDelay = '0s'; }, 1400);
+      }), { rootMargin: '0px 0px -8% 0px', threshold: .12 });
+      $$('[data-reveal]').forEach(el => io.observe(el));
+    }
+
+    /* the light follows the pointer across a partner card */
+    $$('.track').forEach(el => el.addEventListener('pointermove', e => {
+      const r = el.getBoundingClientRect();
+      el.style.setProperty('--mx', (e.clientX - r.left) + 'px'); el.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    }));
+
+    /* hero figures count up once */
+    if (!reduce) $$('.fact dd').forEach((dd, i) => {
+      const m = dd.textContent.trim().match(/^(\d+)(.*)$/); if (!m) return;
+      const n = +m[1], tail = m[2], t0 = performance.now() + 650 + i * 120, dur = 1500;
+      dd.textContent = '0' + tail;
+      const step = now => { const t = clamp((now - t0) / dur), e = 1 - Math.pow(1 - t, 3); dd.textContent = Math.round(n * e) + tail; if (t < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    });
     const M = { max: 1 };
     function measure(){
       const vh = innerHeight, sy = scrollY;
@@ -671,6 +737,14 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       }
       const ap = hoverP >= 0 ? hoverP : best;
       if (ap !== activeP){ activeP = ap; people.forEach((p, i) => p.classList.toggle('on', i === ap)); }
+
+      if (journey){
+        const jr = journey.getBoundingClientRect(), tall = innerWidth <= 640;
+        const p = reduce ? 1 : tall ? clamp((vh * .8 - jr.top) / Math.max(1, jr.height)) : clamp((vh * .95 - jr.top) / (vh * .35));
+        if (Math.abs(p - jP) > .002){ jP = p; journey.style.setProperty('--p', p.toFixed(3)); }
+        const lit = p <= 0 ? -1 : Math.min(jsteps.length - 1, Math.floor(p * (jsteps.length - 1) + .04));
+        if (lit !== jOn){ jOn = lit; jsteps.forEach((li, i) => li.classList.toggle('on', i <= lit)); }
+      }
 
       let on = -1;
       [sec.vis, sec.cos, sec.board, sec.partner].forEach((el, i) => { const r = el.getBoundingClientRect(); if (r.top <= vh * .45 && r.bottom > vh * .45) on = i; });
