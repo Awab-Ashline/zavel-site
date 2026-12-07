@@ -228,9 +228,11 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .tracks .track:hover{border-color:color-mix(in srgb,var(--c) 50%,transparent);background:rgba(30,16,62,.7)}
 .js .tracks .track:hover,.tracks .track:hover{transform:translateY(-4px)}
 .track:hover::before{opacity:1}
-.ico{width:46px;height:46px;margin-bottom:6px;border-radius:13px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 28%,transparent);transition:transform .5s var(--ease), box-shadow .5s}
-.ico svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.track:hover .ico{transform:rotate(-6deg) scale(1.06);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 55%,transparent),0 0 22px color-mix(in srgb,var(--c) 35%,transparent)}
+.mark{display:flex;align-items:center;gap:12px;height:20px;margin-bottom:12px}
+.mark i{display:block;width:30px;height:18px;background:var(--c);clip-path:polygon(28% 0,100% 0,72% 100%,0 100%);transition:width .6s var(--ease)}
+.mark span{font-size:12px;font-weight:600;letter-spacing:.16em;color:var(--text-3);font-variant-numeric:tabular-nums;transition:color .5s}
+.track:hover .mark i{width:58px}
+.track:hover .mark span{color:var(--c)}
 .tracks h4,.journey h4{margin:0;font-size:18px;font-weight:500;letter-spacing:-.015em;line-height:1.25}
 .tracks p,.journey p{font-size:14px;line-height:1.5;color:var(--text-2)}
 .journey{--p:0;position:relative;margin-top:22px}
@@ -272,10 +274,10 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .routes a{justify-self:start;display:inline-flex;align-items:center;gap:8px;margin-top:4px;padding:6px 0;font-size:14px;font-weight:600;color:var(--volt);text-decoration:none}
 .routes a svg{width:14px;height:14px;transition:transform .4s var(--ease)}
 .routes a:hover svg{transform:translateX(3px)}
+.routes p a.inline{display:inline;margin:0;padding:0;color:var(--text);text-decoration:underline;text-underline-offset:3px;font-weight:500}
 .nav .btn{height:38px;padding:0 16px;font-size:13px;margin-left:8px;white-space:nowrap}
 .foot a{text-decoration:none}.foot a:hover{color:var(--text)}
 .navlinks a.btn.primary:hover{color:#140a2b}
-.l-short{display:none}
 .todo{background:rgba(255,107,107,.18);outline:1px dashed var(--coral);border-radius:4px;padding:0 4px}
 .legal{flex-basis:100%;font-size:12px;color:var(--text-3);line-height:1.6}
 .foot{margin-top:clamp(28px,4.5vh,56px);padding-top:22px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:12px 32px;flex-wrap:wrap;text-align:left;font-size:13px;color:var(--text-2)}
@@ -343,7 +345,6 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   .rail{left:19px;right:auto;top:20px;bottom:40px;width:2px;height:auto}
   .rail i{transform-origin:50% 0;transform:scaleY(var(--p))}
   .nav .btn{height:34px;padding:0 12px;margin-left:4px}
-  .l-long{display:none}.l-short{display:inline}
   .cos-sub,.cpanel > p:not(.label){display:none}
   .tabs button{padding:9px 12px}
   .facts dd{font-size:26px}
@@ -356,6 +357,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   #stage{transition:none}
   .js .man-text .w,.disc p,.as-one,.btn,.btn svg,.hint{transition:none}
   .ribbon-track{animation:none}
+  .mark i,.mark span{transition:none}
   .rv [data-reveal]{opacity:1;transform:none}
 }
 </style>
@@ -371,7 +373,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 <header class="nav" id="nav">
   <div class="wrap">
     <a class="brand" href="#top" aria-label="Zavel, back to top"><svg viewBox="23 30 55 40" aria-hidden="true"><path d="M37.5 30.5H77L66 45.5H26.5Z"/><path d="M33.5 54.5H72.5L62 69.5H23.5Z"/></svg><span>Zavel</span></a>
-    <nav class="navlinks" aria-label="Sections"><a href="#vision">Vision</a><a href="#companies">Companies</a><a href="#board">Board</a><a href="#partner">Partner</a><a class="btn primary" href="#contact"><span class="l-long">Work with us</span><span class="l-short">Contact</span></a></nav>
+    <nav class="navlinks" aria-label="Sections"><a href="#vision">Vision</a><a href="#companies">Companies</a><a href="#board">Board</a><a href="#partner">Partner</a><a class="btn primary" href="#contact">Contact</a></nav>
   </div>
 </header>
 
@@ -538,10 +540,10 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
         </div>
         <h3 class="partner-sub">Who we work with</h3>
         <ul class="tracks">
-          <li class="track t-ai" data-reveal style="--d:0"><span class="ico"><svg viewBox="0 0 32 32"><path d="M15 4c.8 5.6 2.9 7.7 8.5 8.5-5.6.8-7.7 2.9-8.5 8.5-.8-5.6-2.9-7.7-8.5-8.5C12.1 11.7 14.2 9.6 15 4z"/><path d="M25 20c.4 2.4 1.2 3.2 3.6 3.6-2.4.4-3.2 1.2-3.6 3.6-.4-2.4-1.2-3.2-3.6-3.6 2.4-.4 3.2-1.2 3.6-3.6z"/></svg></span><h4>AI startups</h4><p>You've built something that works. We take it to market.</p></li>
-          <li class="track t-tech" data-reveal style="--d:1"><span class="ico"><svg viewBox="0 0 32 32"><rect x="4" y="6" width="24" height="20" rx="3"/><path d="M4 11h24"/><path d="M7.5 8.5h.01M10.5 8.5h.01"/><rect x="8" y="15" width="7" height="7" rx="1.5"/><path d="M18.5 16h6M18.5 19h6M18.5 22h4"/></svg></span><h4>Tech startups</h4><p>SaaS, apps and platforms with a product but no sales engine.</p></li>
-          <li class="track t-idea" data-reveal style="--d:2"><span class="ico"><svg viewBox="0 0 32 32"><path d="M16 4a8 8 0 0 0-4.8 14.4c.9.7 1.4 1.7 1.4 2.8V22h6.8v-.8c0-1.1.5-2.1 1.4-2.8A8 8 0 0 0 16 4z"/><path d="M13 25.5h6M14 28.5h4"/></svg></span><h4>Founders with an idea</h4><p>Our engineering team builds the first version with you.</p></li>
-          <li class="track t-biz" data-reveal style="--d:3"><span class="ico"><svg viewBox="0 0 32 32"><path d="M5 27h22"/><rect x="7" y="18" width="4.5" height="9" rx="1"/><rect x="13.75" y="13" width="4.5" height="14" rx="1"/><rect x="20.5" y="7" width="4.5" height="20" rx="1"/></svg></span><h4>Established businesses</h4><p>Trading companies ready to restructure and grow.</p></li>
+          <li class="track t-ai" data-reveal style="--d:0"><span class="mark" aria-hidden="true"><i></i><span>01</span></span><h4>AI startups</h4><p>You've built something that works. We take it to market.</p></li>
+          <li class="track t-tech" data-reveal style="--d:1"><span class="mark" aria-hidden="true"><i></i><span>02</span></span><h4>Tech startups</h4><p>SaaS, apps and platforms with a product but no sales engine.</p></li>
+          <li class="track t-idea" data-reveal style="--d:2"><span class="mark" aria-hidden="true"><i></i><span>03</span></span><h4>Founders with an idea</h4><p>Our engineering team builds the first version with you.</p></li>
+          <li class="track t-biz" data-reveal style="--d:3"><span class="mark" aria-hidden="true"><i></i><span>04</span></span><h4>Established businesses</h4><p>Trading companies ready to restructure and grow.</p></li>
         </ul>
         <h3 class="partner-sub">How it works</h3>
         <div class="journey" id="journey">
@@ -567,18 +569,18 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     <div class="wrap">
       <div class="slot close-slot" id="slotClose" aria-hidden="true"><svg class="fallback" viewBox="23 30 55 40"><path d="M37.5 30.5H77L66 45.5H26.5Z"/><path d="M33.5 54.5H72.5L62 69.5H23.5Z"/></svg></div>
       <h2 id="closeTitle">Let's build <em>something.</em></h2>
-      <p id="contact">Investing, partnering or building something of your own? Talk to the board.</p>
+      <p id="contact">Investing, collaborating or building something of your own? Talk to the board.</p>
       <!-- contact@zavel.ai must be receiving mail before launch. -->
       <ul class="routes">
         <li data-reveal style="--d:0"><h3>Investors</h3><p>Talk to the board about Zavel and what we are building.</p><a href="mailto:contact@zavel.ai?subject=Investor%20enquiry">Investor enquiry <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
-        <li data-reveal style="--d:1"><h3>Partners</h3><p>Work with Zavel and our companies.</p><a href="mailto:contact@zavel.ai?subject=Partnership%20enquiry">Partnership enquiry <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
-        <li data-reveal style="--d:2"><h3>Founders</h3><p>Bring us a venture that needs AI, technology, marketing and sales behind it.</p><a href="mailto:contact@zavel.ai?subject=Book%20a%20partner%20call">Book a call <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
+        <li data-reveal style="--d:1"><h3>Collaborations</h3><p>Universities, agencies and companies that want to work with our group.</p><a href="mailto:contact@zavel.ai?subject=Collaboration%20enquiry">Collaboration enquiry <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
+        <li data-reveal style="--d:2"><h3>Founders</h3><p>Built something that needs selling? Join the <a class="inline" href="#partner">partner programme</a>.</p><a href="mailto:contact@zavel.ai?subject=Book%20a%20partner%20call">Book a call <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
       </ul>
       <div class="ctas">
         <a class="btn primary" href="mailto:contact@zavel.ai">contact@zavel.ai <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
       </div>
       <footer class="foot">
-        <ul aria-label="Site"><li>Zavel</li><li><a href="#vision">Vision</a></li><li><a href="#companies">Companies</a></li><li><a href="#board">Board</a></li></ul>
+        <ul aria-label="Site"><li>Zavel</li><li><a href="#vision">Vision</a></li><li><a href="#companies">Companies</a></li><li><a href="#board">Board</a></li><li><a href="#partner">Partner</a></li></ul>
         <p>© 2026 Zavel</p>
         <!-- Hidden until Companies House confirms the registration: fill in the name, number and office, then remove the hidden attribute.
              The law requires these details on the site once the company exists. -->
